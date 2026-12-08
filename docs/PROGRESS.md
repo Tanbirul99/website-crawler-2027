@@ -7,7 +7,7 @@
 
 | Field | Value |
 |---|---|
-| Current phase | **P4: Job API and pipeline** (not started; waits for the user's go-ahead) |
+| Current phase | **P4: Job API and pipeline** (code complete on `phase-4-jobs`; PR + tag `v0.4.0` left) |
 | Also open | Deployment (P1.20-P1.22) moved to Phase 7 as P7.00 (ADR-014) |
 | Next phase | P5: AI report engine |
 | Overall | 3 / 7 phases done (P1 without deployment, P2, P3) |
@@ -23,7 +23,7 @@
 | P1 Foundation and walking skeleton | Done | v0.1.0 | Deployment items P1.20-P1.22 deferred to P7 (ADR-014) |
 | P2 Crawler engine | Done | v0.2.0 | PR #1 merged |
 | P3 Extraction and Developer KB | Done | v0.3.0 | PR #2 merged |
-| P4 Job API and pipeline | Not started | | |
+| P4 Job API and pipeline | In progress | | P4.01-P4.21 done; P4.22 deferred to P7; P4.23 left |
 | P5 AI report engine | Not started | | |
 | P6 Web experience | Not started | | |
 | P7 Hardening, deployment and launch | Not started | | |
@@ -32,8 +32,10 @@ Status values: Not started · In progress · Blocked · Done
 
 ## Next step
 
-Phase 4 (job API and pipeline) on branch `phase-4-jobs`, once the user agrees:
-start with P4.01 onward in `docs/CHECKLIST.md`.
+1. **Finish Phase 4:** push `phase-4-jobs`, open the PR, green CI, merge, tag
+   `v0.4.0` (P4.23).
+2. **Then Phase 5** (AI report engine), when the user agrees. Before it, the
+   user needs free Gemini and Groq API keys (see Pending work).
 
 ## Deployment notes (for P7.00)
 
@@ -41,7 +43,8 @@ start with P4.01 onward in `docs/CHECKLIST.md`.
   runtime Python; build command `pip install uv && uv sync --locked --no-dev`;
   start command `.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port $PORT`;
   health check path `/health`. Env vars: `WC_ENVIRONMENT=production`,
-  `WC_CORS_ORIGINS=["https://<vercel-domain>"]`. If Render does not pick up
+  `WC_CORS_ORIGINS=["https://<vercel-domain>"]`, `WC_JOBS__TRUST_FORWARDED_FOR=true`
+  (check that Render puts the client IP first in `X-Forwarded-For`, ADR-016). If Render does not pick up
   `api/.python-version`, also set `PYTHON_VERSION` to a 3.13 release. Choose
   the **Free** instance type only.
 - **Vercel (Hobby):** import the repo, root directory `web`, env var
@@ -86,6 +89,20 @@ start with P4.01 onward in `docs/CHECKLIST.md`.
 None.
 
 ## Session log
+
+### 2026-12-08: Phase 4 job API
+- Done: P4.01-P4.21 on `phase-4-jobs`. New: `jobs/store.py` (in-memory,
+  TTL 60 min, 50-job cap, 2 concurrent), `jobs/pipeline.py` (states, stage
+  timings, 150 s budget, `completed_partial` until Phase 5),
+  `security/ratelimit.py` (per-IP daily buckets, `Retry-After`), `logs.py`
+  (JSON logs, key redaction), endpoints `POST /api/jobs`,
+  `GET /api/jobs/{id}`, `GET /api/jobs/{id}/result`, `GET /api/limits`,
+  uniform error handler, `cli export-openapi` → `web/lib/openapi.json` with
+  a CI freshness check. Version bumped to 0.4.0. Decisions: ADR-016.
+- Tests: 586 passing, 98% coverage; job tests ran 5× with no flakes.
+- Local end-to-end run with uvicorn: fastapi.tiangolo.com job finished in
+  8 s (15 pages, 567 chunks); metadata IP rejected with `400 blocked_url`.
+- P4.22 (Render deployment) deferred to Phase 7 (ADR-014).
 
 ### 2026-12-08: Phase 3 extraction and Developer KB
 - Done: P3.01-P3.22 on `phase-3-extraction`. New `app/extract/`:

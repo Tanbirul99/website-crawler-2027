@@ -332,6 +332,9 @@ BYOK headers: `X-LLM-Provider: claude|gemini|groq`, `X-LLM-Key: <key>`.
 `JobStatus = {id, state, stage_progress {pages_done, pages_total_estimate,
 current_url}, warnings: [str], error: {code, message} | null, created_at}`.
 
+Implemented details (states, URL pre-checks, rate-limit buckets, error
+codes, logging): ADR-016. Swagger UI is at `/docs`.
+
 Errors use one shape: `{error: {code, message}}` with codes such as
 `invalid_url`, `blocked_url` (SSRF), `robots_disallowed`, `rate_limited`,
 `server_busy`, `job_not_found`, `job_expired`.

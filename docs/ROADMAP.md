@@ -185,13 +185,13 @@ put on the public internet.
 `/docs`, committed `openapi.json`, deployed to Render.
 
 **Completion criteria**
-- [ ] Via Swagger or curl: create a job, poll it to `completed`, fetch the KB.
-- [ ] Invalid and SSRF URLs return `400 invalid_url` / `blocked_url`
+- [x] Via Swagger or curl: create a job, poll it to `completed`, fetch the KB.
+- [x] Invalid and SSRF URLs return `400 invalid_url` / `blocked_url`
       immediately, without network access.
-- [ ] 6th server-key job from one IP in a day returns `429 rate_limited`.
-- [ ] 3rd concurrent job returns `503 server_busy`.
-- [ ] Expired job returns `404 job_expired`; memory stays bounded (50 jobs).
-- [ ] Deployed Render API handles a real 15-page crawl end to end.
+- [x] 6th server-key job from one IP in a day returns `429 rate_limited`.
+- [x] 3rd concurrent job returns `503 server_busy`.
+- [x] Expired job returns `404 job_expired`; memory stays bounded (50 jobs).
+- [ ] *(Deferred to Phase 7, ADR-014)* Deployed Render API handles a real 15-page crawl end to end.
 
 **Independent test.** Swagger UI at `<render-url>/docs`.
 

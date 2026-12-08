@@ -104,28 +104,28 @@ Legend: `[ ]` todo · `[x]` done · `[~]` deferred
 - [x] P3.23 PR merged, tag `v0.3.0`
 
 ## P4 Job API and pipeline
-- [ ] P4.01 Models: `JobRequest`, `JobStatus`, `JobResult`, `ErrorResponse` (+ Swagger examples)
-- [ ] P4.02 Request validation (URL format, limits)
-- [ ] P4.03 `JobStore`: in-memory, TTL 60 min, 50-job cap, asyncio-safe
-- [ ] P4.04 Pipeline state machine incl. `completed_partial`
-- [ ] P4.05 Progress updates + per-stage timings + warnings
-- [ ] P4.06 Global job wall-clock budget
-- [ ] P4.07 Concurrency cap (2 jobs, `server_busy`)
-- [ ] P4.08 `POST /api/jobs`
-- [ ] P4.09 `GET /api/jobs/{id}`
-- [ ] P4.10 `GET /api/jobs/{id}/result`
-- [ ] P4.11 `GET /api/limits`
-- [ ] P4.12 Per-IP daily rate limiter (server-key and BYOK buckets), `Retry-After`
-- [ ] P4.13 Client IP from first `X-Forwarded-For` hop
-- [ ] P4.14 Uniform error handler + error codes
-- [ ] P4.15 Structured JSON logging with `job_id`
-- [ ] P4.16 Log filter redacting `X-LLM-Key`
-- [ ] P4.17 `cli export-openapi` → `web/lib/openapi.json`
-- [ ] P4.18 CI step: fail on stale `openapi.json`
-- [ ] P4.19 Contract tests for all endpoints and error codes
-- [ ] P4.20 Rate-limit, TTL and concurrency tests
-- [ ] P4.21 Full pipeline test on mocked mini-site
-- [ ] P4.22 Deployed to Render; real 15-page job verified via Swagger
+- [x] P4.01 Models: `JobRequest`, `JobStatus`, `JobResult`, `ErrorResponse` (+ Swagger examples)
+- [x] P4.02 Request validation (URL format, limits)
+- [x] P4.03 `JobStore`: in-memory, TTL 60 min, 50-job cap, asyncio-safe
+- [x] P4.04 Pipeline state machine incl. `completed_partial`
+- [x] P4.05 Progress updates + per-stage timings + warnings
+- [x] P4.06 Global job wall-clock budget
+- [x] P4.07 Concurrency cap (2 jobs, `server_busy`)
+- [x] P4.08 `POST /api/jobs`
+- [x] P4.09 `GET /api/jobs/{id}`
+- [x] P4.10 `GET /api/jobs/{id}/result`
+- [x] P4.11 `GET /api/limits`
+- [x] P4.12 Per-IP daily rate limiter (server-key and BYOK buckets), `Retry-After`
+- [x] P4.13 Client IP from first `X-Forwarded-For` hop
+- [x] P4.14 Uniform error handler + error codes
+- [x] P4.15 Structured JSON logging with `job_id`
+- [x] P4.16 Log filter redacting `X-LLM-Key`
+- [x] P4.17 `cli export-openapi` → `web/lib/openapi.json`
+- [x] P4.18 CI step: fail on stale `openapi.json`
+- [x] P4.19 Contract tests for all endpoints and error codes
+- [x] P4.20 Rate-limit, TTL and concurrency tests
+- [x] P4.21 Full pipeline test on mocked mini-site
+- [~] P4.22 Deployed to Render; real 15-page job verified via Swagger (deferred to Phase 7, ADR-014; verified locally)
 - [ ] P4.23 PR merged, tag `v0.4.0`
 
 ## P5 AI report engine
