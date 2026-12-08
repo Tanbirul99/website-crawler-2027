@@ -68,6 +68,7 @@ website URL and gets two outputs:
 # API
 cd api; uv sync; uv run fastapi dev app/main.py     # http://localhost:8000/docs
 cd api; uv run pytest; uv run ruff check .; uv run ruff format --check .
+cd api; uv run python -m app.cli crawl https://example.com --max-pages 15
 
 # Web
 cd web; npm install; npm run dev                      # http://localhost:3000

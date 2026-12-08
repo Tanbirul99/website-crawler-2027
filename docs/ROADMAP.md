@@ -43,7 +43,7 @@ world" now removes deployment risk from the end of the project.
    component test, Prettier.
 6. CI (`.github/workflows/ci.yml`): two jobs, `api` (uv sync, ruff, pytest)
    and `web` (npm ci, lint, typecheck, test, build). Runs on push and PR.
-7. Deploy the skeleton: Render web service from `api/` (native Python, start
+7. *(Deferred to Phase 7 by ADR-014.)* Deploy the skeleton: Render web service from `api/` (native Python, start
    command `uvicorn app.main:app --host 0.0.0.0 --port $PORT`), Vercel project
    with root `web/` and `NEXT_PUBLIC_API_URL`. Record both URLs in
    `PROGRESS.md`.
@@ -56,10 +56,11 @@ placeholder page; live Render URL answering `/health`.
 - [ ] `uv run pytest` and `npm test` pass locally and in CI.
 - [ ] `ruff check`, `ruff format --check`, `npm run lint`, `npm run typecheck`,
       `npm run build` all pass.
-- [ ] The live Vercel page shows "API online" after the Render service wakes.
+- [ ] *(Deferred to Phase 7, ADR-014)* The live Vercel page shows "API online" after the Render service wakes.
 - [ ] No secret is committed (`git log -p | grep -i key` finds only placeholders).
 
-**Independent test.** Open the Vercel URL; it reports the API status.
+**Independent test.** Run both apps locally; the page reports the API status.
+(The live check moved to Phase 7, ADR-014.)
 
 ---
 
@@ -301,6 +302,8 @@ Vercel preview.
 in 30 seconds.
 
 **Tasks**
+0. First deployment (moved from Phase 1, ADR-014): Render web service from
+   `api/` and Vercel project from `web/`, settings as listed in PROGRESS.md.
 1. `render.yaml` blueprint; production env vars on Render (Gemini/Groq keys,
    CORS origins, version); Vercel production env; custom User-Agent with the
    repo URL.
