@@ -162,7 +162,7 @@ Legend: `[ ]` todo · `[x]` done · `[~]` deferred
 - [x] P5.31 Eval on real sites saved to `docs/evals/<date>.md`, criteria met (2 sites en + bn by the user's choice; 3 more seen in earlier runs)
 - [x] P5.32 Bangla reports reviewed by the user (2 sites)
 - [~] P5.33 Deployed; Render env has Gemini + Groq keys (deferred to Phase 7, ADR-014)
-- [ ] P5.34 PR merged, tag `v0.5.0`
+- [x] P5.34 PR merged, tag `v0.5.0`
 
 ## P6 Web experience
 - [ ] P6.01 Design tokens, typography, dark mode

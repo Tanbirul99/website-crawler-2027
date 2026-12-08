@@ -7,7 +7,7 @@
 
 | Field | Value |
 |---|---|
-| Current phase | **P5: AI report engine** (complete; PR open) |
+| Current phase | **P6: Web experience** (not started; waits for the user's go-ahead) |
 | Also open | Deployment (P1.20-P1.22) moved to Phase 7 as P7.00 (ADR-014) |
 | Next phase | P6: Web experience |
 | Overall | 5 / 7 phases done (P1, P4, P5 without deployment; P2, P3) |
