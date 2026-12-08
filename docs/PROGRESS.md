@@ -7,10 +7,10 @@
 
 | Field | Value |
 |---|---|
-| Current phase | **P5: AI report engine** (done except the user's Bangla review) |
+| Current phase | **P5: AI report engine** (complete; PR open) |
 | Also open | Deployment (P1.20-P1.22) moved to Phase 7 as P7.00 (ADR-014) |
 | Next phase | P6: Web experience |
-| Overall | 4 / 7 phases done (P1 and P4 without deployment, P2, P3) |
+| Overall | 5 / 7 phases done (P1, P4, P5 without deployment; P2, P3) |
 | Last updated | 2026-12-08 |
 | Live web URL | not deployed yet |
 | Live API URL | not deployed yet |
@@ -24,7 +24,7 @@
 | P2 Crawler engine | Done | v0.2.0 | PR #1 merged |
 | P3 Extraction and Developer KB | Done | v0.3.0 | PR #2 merged |
 | P4 Job API and pipeline | Done | v0.4.0 | PR #3 merged; P4.22 deferred to P7 |
-| P5 AI report engine | In progress | | Real eval passed; P5.32 Bangla review by the user pending |
+| P5 AI report engine | Done | v0.5.0 | PR #4; P5.33 deferred to P7 |
 | P6 Web experience | Not started | | |
 | P7 Hardening, deployment and launch | Not started | | |
 
@@ -33,9 +33,8 @@ Status values: Not started · In progress · Blocked · Done
 ## Next step
 
 Finish Phase 5 on branch `phase-5-report`:
-1. The user reads the Bangla reports in `docs/evals/2026-12-08-auto-bn.md`
-   (P5.32).
-2. PR, CI, merge, tag `v0.5.0`. Then Phase 6.
+Phase 6 (web experience), once the user agrees. Phase 5 is merged and
+tagged `v0.5.0`; the user approved the Bangla reports on 2026-12-08.
 
 ## Deployment notes (for P7.00)
 
