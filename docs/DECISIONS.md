@@ -1,0 +1,153 @@
+# Architecture Decision Records
+
+Every non-trivial technical decision is recorded here, newest at the bottom.
+A decision is changed only by a new ADR that supersedes the old one (mark the
+old one `Superseded by ADR-NNN`). Claude must add an ADR before adding a
+dependency, a service, or changing anything in `ARCHITECTURE.md`.
+
+## Template
+
+```
+## ADR-NNN: <title>
+- Date: YYYY-MM-DD
+- Status: Accepted | Superseded by ADR-NNN
+- Context: <the problem and constraints>
+- Decision: <what we chose>
+- Alternatives: <what we rejected and why>
+- Consequences: <trade-offs we accept>
+```
+
+---
+
+## ADR-001: Two deployable units, Vercel + Render
+- Date: 2026-12-08
+- Status: Accepted
+- Context: $0 budget, low infra complexity, crawls take 30-150 s, which is
+  too long and too heavy for serverless functions on a free plan.
+- Decision: Next.js frontend on Vercel Hobby; one FastAPI web service on
+  Render free tier that does crawling, extraction and summarization. The
+  browser calls the Render API directly (CORS).
+- Alternatives: All-in-Vercel (function time limits, no long jobs);
+  Cloudflare Workers (no Python ecosystem for extraction); a VPS (costs money).
+- Consequences: Render free instances sleep when idle (cold start 30-60 s)
+  and restart on deploys. Mitigated by a warm-up ping and the examples gallery.
+
+## ADR-002: Python + FastAPI for the backend, TypeScript for the frontend
+- Date: 2026-12-08
+- Status: Accepted
+- Context: The backend's core work is HTML parsing, content extraction and LLM
+  orchestration.
+- Decision: Python 3.13 managed with uv; FastAPI + Pydantic; httpx (async),
+  selectolax, trafilatura, protego. Frontend in Next.js + TypeScript.
+- Alternatives: Node/TypeScript everywhere (one language, but weaker
+  main-content extraction libraries).
+- Consequences: Two toolchains; API types are shared through OpenAPI (ADR-008).
+  Shows both languages in the portfolio.
+
+## ADR-003: Own crawler, no headless browser, Jina Reader fallback
+- Date: 2026-12-08
+- Status: Accepted
+- Context: Firecrawl is AGPL-3.0, so its code must not be copied. Render free
+  tier has about 512 MB RAM, too little for Chromium per job. Some sites
+  render content with JavaScript only.
+- Decision: Write our own crawler over plain HTTP (the intellectual core of the
+  project). Detect JS-rendered shells with a heuristic and fetch only those
+  pages through Jina Reader (free, rate-limited). Firecrawl is not used in v1.
+- Alternatives: Playwright (RAM, cold-start time); Firecrawl API (one-time
+  free credits, then paid).
+- Consequences: Fully JS-only sites produce thinner results when the Jina
+  quota is hit. The README explains this trade-off ("Why no headless browser?").
+
+## ADR-004: In-memory job store, polling, no database
+- Date: 2026-12-08
+- Status: Accepted
+- Context: Low complexity, $0, single instance.
+- Decision: Jobs run as asyncio tasks inside the API process; state is kept in
+  an in-memory `JobStore` with a 60-minute TTL and a 50-job cap. The browser
+  polls `GET /api/jobs/{id}` every ~1.5 s. Results are downloaded by the
+  browser; the server keeps no files.
+- Alternatives: Redis/Postgres + worker queue (more services); SSE (more
+  moving parts, proxies and sleeping instances make it fragile).
+- Consequences: Jobs are lost on restart; no shareable permanent links in v1.
+  Acceptable for a portfolio demo; listed as a post-v1 idea.
+
+## ADR-005: LLM provider chain: Gemini → Groq, Claude via BYOK only
+- Date: 2026-12-08
+- Status: Accepted
+- Context: The owner cannot pay for LLM usage. A public demo must still work.
+- Decision: A `LLMProvider` interface with Gemini (default, server key, free
+  tier), Groq (fallback, server key, free tier) and Claude (only with the
+  visitor's own key; map `claude-haiku-5-5`, reduce `claude-opus-5-5`). A
+  `FakeProvider` serves tests and CI. Model IDs live in config.
+- Alternatives: Claude with the owner's key (costs money); a local model via
+  Ollama (cannot be hosted for free).
+- Consequences: Free-tier quotas and terms can change; the README tells users
+  to check them. Gemini free-tier inputs may be used by Google to improve its
+  products, so only public website content is ever sent, and the README says so.
+
+## ADR-006: Adaptive summarization (single-pass or batched map-reduce)
+- Date: 2026-12-08
+- Status: Accepted
+- Context: Providers differ in context size and free-tier requests per minute.
+- Decision: Estimate tokens; if all selected content fits, use one call.
+  Otherwise batch 3-5 pages per map call, then one reduce call. Pages are
+  referenced by source ids (`S1..Sn`) so citations survive both paths.
+- Alternatives: Always map-reduce (wasteful on large-context models, more
+  requests against RPM limits); always single-pass (fails on small contexts).
+- Consequences: Two code paths to test; both use the same schemas and the
+  `FakeProvider`.
+
+## ADR-007: ZIP built in the browser, PDF through print CSS
+- Date: 2026-12-08
+- Status: Accepted
+- Context: No server storage; keep dependencies minimal.
+- Decision: The API returns the KB as JSON; the browser builds the ZIP with
+  JSZip. "Save as PDF" uses a print stylesheet and `window.print()`.
+- Alternatives: Server-side ZIP/PDF generation (storage, memory, libraries).
+- Consequences: PDF look depends on the browser's print engine; the print
+  stylesheet is tested in Chrome and Firefox.
+
+## ADR-008: Frontend types generated from the API's OpenAPI schema
+- Date: 2026-12-08
+- Status: Accepted
+- Context: Two languages must agree on one contract.
+- Decision: Pydantic models are the source of truth. A CLI command exports
+  `openapi.json` into `web/lib/`; `openapi-typescript` generates
+  `web/lib/api-types.ts`. CI fails if the committed schema is stale.
+- Alternatives: Hand-written duplicate types (drift).
+- Consequences: One extra dev dependency and one CI step.
+
+## ADR-009: MIT license
+- Date: 2026-12-08
+- Status: Accepted
+- Context: Portfolio project; maximize reuse; no AGPL code included.
+- Decision: MIT.
+- Consequences: None beyond keeping third-party code out.
+
+## ADR-010: Git workflow: phase branches, Conventional Commits, PRs to main
+- Date: 2026-12-08
+- Status: Accepted
+- Context: The repository history is part of the portfolio.
+- Decision: `main` is always deployable. Each phase is built on
+  `phase-N-<slug>` and merged through a pull request with the phase's
+  completion criteria in the description. Commits follow Conventional Commits.
+  Each finished phase is tagged `v0.N.0`; the launch is `v1.0.0`.
+- Alternatives: Committing straight to `main` (simpler, but a weaker history).
+- Consequences: Slightly more ceremony; see `WORKFLOW.md`.
+
+## ADR-011: Versions and UI primitives chosen at scaffold time
+- Date: 2026-12-08
+- Status: Accepted
+- Context: Phase 1 scaffolding pulled the current stable releases.
+- Decision: Python 3.13 (uv-managed), FastAPI with `fastapi[standard]`,
+  Next.js 16.5 (App Router, Cache Components enabled by the template),
+  React 19.3, Tailwind CSS 4, shadcn/ui with its default `base-nova` style,
+  which builds on Base UI primitives and the `cn` package (published by the
+  shadcn-ui organization) instead of Radix and `clsx`/`tailwind-merge`.
+  Vitest 5 with jsdom requires Node.js 24.15+, so Node 24 is the project
+  runtime (CI and `engines`).
+- Alternatives: shadcn `radix-*` styles (older default; no benefit here).
+- Consequences: Next.js 16 differs from older docs; read
+  `web/node_modules/next/dist/docs/` before writing Next.js code (as
+  `web/AGENTS.md` says). `typecheck` runs `next typegen` first so route types
+  such as `LayoutProps` exist without a full build.
