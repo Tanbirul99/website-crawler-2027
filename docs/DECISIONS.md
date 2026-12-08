@@ -151,3 +151,53 @@ dependency, a service, or changing anything in `ARCHITECTURE.md`.
   `web/node_modules/next/dist/docs/` before writing Next.js code (as
   `web/AGENTS.md` says). `typecheck` runs `next typegen` first so route types
   such as `LayoutProps` exist without a full build.
+
+## ADR-012: Crawler tuning from real-site testing
+- Date: 2026-12-08
+- Status: Accepted
+- Context: The first crawls of real sites (fastapi.tiangolo.com, python.org,
+  brac.net) exposed three problems: (1) stripping trailing slashes made
+  `/docs` → `/docs/` redirects look like loops, so almost every page failed;
+  (2) one large section (python.org's job board) filled most of the page
+  budget; (3) SimHash distance ≤ 3 missed near-duplicates on short pages
+  (a one-word edit in a 70-word text moves 5-6 bits).
+- Decision: Keep trailing slashes in canonical URLs; catch real duplicates
+  through redirect targets and content hashes. Add a section diversity term
+  to the frontier priority (0.2 per page already picked from the same first
+  path segment, capped at 4 picks) and fetch the start page first and alone.
+  Raise the SimHash threshold to ≤ 6 bits (unrelated texts differ in ~32).
+  Also: `httpx.InvalidURL` from a malformed `Location` header becomes a
+  `fetch_error`, and any unexpected exception in one fetch skips that page
+  instead of ending the crawl.
+- Alternatives: Probing both slash variants (double requests); per-section
+  hard quotas (rigid for small sites).
+- Consequences: `/a` and `/a/` can both be queued; at most one is accepted.
+  Results after the change: 15/15 pages accepted on all three sites in
+  4-35 s, with pages spread across site sections.
+
+## ADR-013: GitHub CLI for pull requests
+- Date: 2026-12-08
+- Status: Accepted
+- Context: ADR-010 merges each phase through a pull request; the user allowed
+  installing tools on this machine.
+- Decision: GitHub CLI (`gh`) installed with winget for creating PRs and
+  reading CI status. The user signs in with `gh auth login` themselves.
+- Consequences: None for the codebase.
+
+## ADR-014: Deploy once, at the end (Phase 7)
+- Date: 2026-12-08
+- Status: Accepted (amends ADR-001's "deploy the walking skeleton early" step)
+- Context: The user prefers to build and push all seven phases first and
+  deploy only at the end. The code has no hosting-specific dependency, and
+  CI already proves that both apps install, test and build on a clean Linux
+  machine.
+- Decision: Phase 1's deployment items (P1.20-P1.22) move to Phase 7 as
+  P7.00. Every phase still ends with green CI on GitHub.
+- Alternatives: Deploy the skeleton in Phase 1 (catches hosting problems
+  early, but needs accounts and upkeep before there is anything to show).
+- Consequences: Hosting-specific problems (Render's 512 MB memory, cold
+  starts, Python version detection, CORS between the two domains) appear
+  only in Phase 7, so Phase 7 keeps extra time for them. Mitigations built in
+  before then: strict memory limits (25 pages, 2 MB per page, 2 concurrent
+  jobs), the `/health` warm-up, and configuration only through env vars.
+  Optional: one trial deploy after Phase 4, when the job API exists.

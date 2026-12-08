@@ -36,46 +36,46 @@ Legend: `[ ]` todo · `[x]` done · `[~]` deferred
 - [x] P1.17 GitHub Actions CI: `web` job (ci, lint, typecheck, test, build)
 - [x] P1.18 Public GitHub repo created and pushed
 - [ ] P1.19 `main` protected, CI required
-- [ ] P1.20 Render free web service deployed from `api/`
-- [ ] P1.21 Vercel project deployed from `web/`
-- [ ] P1.22 Live page shows "API online"; URLs recorded in PROGRESS.md
+- [~] P1.20 Render free web service deployed from `api/` (deferred to Phase 7, ADR-014)
+- [~] P1.21 Vercel project deployed from `web/` (deferred to Phase 7, ADR-014)
+- [~] P1.22 Live page shows "API online"; URLs recorded in PROGRESS.md (deferred to Phase 7, ADR-014)
 - [ ] P1.23 Secret scan of history clean
 - [ ] P1.24 PR merged, tag `v0.1.0`
 
 ## P2 Crawler engine
-- [ ] P2.01 SSRF: scheme and port allow-list
-- [ ] P2.02 SSRF: DNS resolution + blocked IPv4/IPv6 ranges (incl. metadata IP)
-- [ ] P2.03 SSRF: reject IP-literal hosts and URL credentials
-- [ ] P2.04 SSRF: redirect re-validation helper
-- [ ] P2.05 SSRF test suite (all cases in ROADMAP P2 criteria)
-- [ ] P2.06 URL normalization (all rules in ARCHITECTURE §4.1)
-- [ ] P2.07 Scope check (same host, `www` equivalence)
-- [ ] P2.08 Skip rules (extensions, low-value paths, schemes)
-- [ ] P2.09 Normalization + scope + skip unit tests
-- [ ] P2.10 robots.txt fetch + protego evaluation for our UA
-- [ ] P2.11 `Crawl-delay` support (capped at 2 s)
-- [ ] P2.12 Sitemap discovery (robots `Sitemap:` + `/sitemap.xml`)
-- [ ] P2.13 Sitemap + sitemap-index parsing, gzip, 500-URL cap
-- [ ] P2.14 Frontier: max-heap, visited set, depth tracking
-- [ ] P2.15 Scoring formula with config weights
-- [ ] P2.16 Lazy re-scoring on new inlinks
-- [ ] P2.17 Frontier/scoring unit tests with hand-built URL sets
-- [ ] P2.18 Fetcher: shared httpx client, timeouts, User-Agent
-- [ ] P2.19 Fetcher: streamed body with 2 MB cap
-- [ ] P2.20 Fetcher: content-type filter (HTML only)
-- [ ] P2.21 Fetcher: manual redirects (≤5), SSRF + scope check each hop
-- [ ] P2.22 Fetcher: per-host politeness delay
-- [ ] P2.23 Dedupe: SHA-256 exact
-- [ ] P2.24 Dedupe: 64-bit SimHash + Hamming ≤ 3
-- [ ] P2.25 Dedupe unit tests
-- [ ] P2.26 Engine: async worker pool (concurrency 4)
-- [ ] P2.27 Engine: page, depth, wall-clock limits
-- [ ] P2.28 Engine: link extraction with selectolax (`<base>` aware)
-- [ ] P2.29 Engine: progress callback + `CrawlResult` (pages, skips, stats)
-- [ ] P2.30 `cli crawl` command with ranked output table
-- [ ] P2.31 Mocked mini-site integration test (~15 pages, traps included)
-- [ ] P2.32 Coverage ≥ 85% for `crawler/` and `security/`
-- [ ] P2.33 Manual crawl of 3 real sites, notes in PROGRESS.md
+- [x] P2.01 SSRF: scheme and port allow-list
+- [x] P2.02 SSRF: DNS resolution + blocked IPv4/IPv6 ranges (incl. metadata IP)
+- [x] P2.03 SSRF: reject IP-literal hosts and URL credentials
+- [x] P2.04 SSRF: redirect re-validation helper
+- [x] P2.05 SSRF test suite (all cases in ROADMAP P2 criteria)
+- [x] P2.06 URL normalization (all rules in ARCHITECTURE §4.1)
+- [x] P2.07 Scope check (same host, `www` equivalence)
+- [x] P2.08 Skip rules (extensions, low-value paths, schemes)
+- [x] P2.09 Normalization + scope + skip unit tests
+- [x] P2.10 robots.txt fetch + protego evaluation for our UA
+- [x] P2.11 `Crawl-delay` support (capped at 2 s)
+- [x] P2.12 Sitemap discovery (robots `Sitemap:` + `/sitemap.xml`)
+- [x] P2.13 Sitemap + sitemap-index parsing, gzip, 500-URL cap
+- [x] P2.14 Frontier: max-heap, visited set, depth tracking
+- [x] P2.15 Scoring formula with config weights
+- [x] P2.16 Lazy re-scoring on new inlinks
+- [x] P2.17 Frontier/scoring unit tests with hand-built URL sets
+- [x] P2.18 Fetcher: shared httpx client, timeouts, User-Agent
+- [x] P2.19 Fetcher: streamed body with 2 MB cap
+- [x] P2.20 Fetcher: content-type filter (HTML only)
+- [x] P2.21 Fetcher: manual redirects (≤5), SSRF + scope check each hop
+- [x] P2.22 Fetcher: per-host politeness delay
+- [x] P2.23 Dedupe: SHA-256 exact
+- [x] P2.24 Dedupe: 64-bit SimHash + Hamming ≤ 3
+- [x] P2.25 Dedupe unit tests
+- [x] P2.26 Engine: async worker pool (concurrency 4)
+- [x] P2.27 Engine: page, depth, wall-clock limits
+- [x] P2.28 Engine: link extraction with selectolax (`<base>` aware)
+- [x] P2.29 Engine: progress callback + `CrawlResult` (pages, skips, stats)
+- [x] P2.30 `cli crawl` command with ranked output table
+- [x] P2.31 Mocked mini-site integration test (~15 pages, traps included)
+- [x] P2.32 Coverage ≥ 85% for `crawler/` and `security/`
+- [x] P2.33 Manual crawl of 3 real sites, notes in PROGRESS.md
 - [ ] P2.34 ADRs for any deviations; PR merged, tag `v0.2.0`
 
 ## P3 Extraction and Developer KB
@@ -197,6 +197,7 @@ Legend: `[ ]` todo · `[x]` done · `[~]` deferred
 - [ ] P6.30 PR merged, tag `v0.6.0`
 
 ## P7 Hardening, deployment and launch
+- [ ] P7.00 First deployment: Render API + Vercel web (moved from P1.20-P1.22)
 - [ ] P7.01 `render.yaml` blueprint
 - [ ] P7.02 Production env vars on Render and Vercel
 - [ ] P7.03 User-Agent includes the public repo URL

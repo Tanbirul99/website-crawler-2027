@@ -127,54 +127,83 @@ as the same site. Subdomains other than `www` are out of scope in v1.
 
 **URL normalization** (`normalize.py`): lowercase scheme and host; IDNA-encode
 host; drop default ports; drop fragment; remove tracking params (`utm_*`,
-`gclid`, `fbclid`, `mc_cid`, `mc_eid`, `ref`, `ref_src`); sort remaining query
-params; collapse duplicate slashes; strip trailing slash except root; resolve
-relative URLs against the page's `<base>` or URL.
+`gclid`, `fbclid`, `msclkid`, `mc_cid`, `mc_eid`, `ref`, `ref_src`, `_ga`, ...);
+sort remaining query params; collapse duplicate slashes and dot segments;
+resolve relative URLs against the page's `<base>` or URL. The trailing slash is
+**kept** (ADR-012): `/docs` and `/docs/` may be different resources, and many
+servers redirect one to the other.
 
-**Skip rules.** Non-HTTP(S) schemes; `mailto:`/`tel:`/`javascript:`; file
-extensions that are not pages (images, video, archives, fonts, PDFs in v1);
-paths matching low-value patterns (`/login`, `/signin`, `/cart`, `/checkout`,
-`/wp-admin`, `/feed`, `/tag/`, `/page/\d+`, calendar-like `?date=`); responses
-whose `Content-Type` is not `text/html`.
+**Skip rules** (never fetched). Non-HTTP(S) schemes (`mailto:`, `tel:`,
+`javascript:`); file extensions that are not pages (documents, images, media,
+archives, web assets, PDFs in v1); session and admin paths (`/login`,
+`/signin`, `/signup`, `/logout`, `/cart`, `/checkout`, `/account`,
+`/wp-admin`, `/wp-login.php`, `/wp-json`, `/feed`, ...); links with
+`rel="nofollow"`; all links of a page whose meta robots says `nofollow`;
+responses whose `Content-Type` is not HTML.
 
-**Seeding.** Start URL + URLs from `sitemap.xml` (and sitemap indexes) found
-via `robots.txt` `Sitemap:` lines or `/sitemap.xml`. Sitemap URLs are seeded
-with their own score so a huge sitemap cannot flood the frontier (cap 500
-seeds considered).
+**Seeding.** The start URL is fetched first and alone, so its links set the
+inlink counts that shape every later priority. URLs from `sitemap.xml` (and
+sitemap indexes, gzip supported, at most 5 files) found via `robots.txt`
+`Sitemap:` lines or `/sitemap.xml` are added up front with their own
+priority (cap 500 URLs; off-site URLs ignored; depth = path segment count).
 
-**Priority scoring** (`frontier.py`). Max-heap on `score`:
+**robots.txt** (RFC 9309, `robots.py`, protego): 2xx → parsed for our
+User-Agent token `WebsiteCrawler2027`; 4xx → everything allowed;
+5xx/network error → everything disallowed (the crawl does not start).
+`Crawl-delay` is honored, capped at 2 s. Pages with meta robots `noindex`
+are not included (their links are still followed unless `nofollow`).
+
+**Priority** (`frontier.py`). Max-heap on `priority = score - diversity`:
 
 ```
 score = 1.0 / (1 + depth)                     # shallow pages first
       + 0.6 * keyword_bonus(path)             # about, pricing, product(s),
-                                              # features, services, docs,
-                                              # faq, contact, team, careers
+                                              # features, services, docs, faq,
+                                              # contact, team, careers, ...
+                                              # (first two segments only)
       + 0.3 * min(inlinks, 5) / 5             # pages many others link to
       + 0.2 * sitemap_priority                # <priority> if present
-      - 0.5 * low_value_penalty(path)         # archives, tags, pagination,
-                                              # long query strings
-      - 0.3 * locale_duplicate_penalty(path)  # /fr/, /de/ when an un-prefixed
-                                              # version exists
+      - 0.5 * low_value_penalty(path)         # tags, categories, authors,
+                                              # pagination, archives, search,
+                                              # /YYYY/MM/ (0.5 for any query)
+      - 0.3 * locale_penalty(path)            # /fr/, /de/ when the start URL
+                                              # is not under that locale
+
+diversity = 0.2 * min(pages already picked from the same section, 4)
+            # section = first path segment of a page inside a folder
+            # (/jobs/type/x → "jobs"); top-level pages have no section
 ```
 
-Weights live in `config.py` and are covered by tests with hand-built URL sets.
-The frontier re-scores a URL when its inlink count grows (lazy update: push a
-new entry, skip stale ones on pop).
+Weights live in `config.py` (`ScoreWeights`) and are covered by tests with
+hand-built URL sets. Updates are lazy: a URL that gains an inlink is pushed
+again with its new score (stale items are skipped on pop); an item whose
+section penalty grew since it was pushed is re-pushed instead of returned.
+The diversity term stops one large section (a job board, a blog) from filling
+the whole page budget, so the report sees the whole site.
 
-**Politeness and limits.** Per-job concurrency 4; per-host minimum delay
-250 ms (or `Crawl-delay` if larger, capped at 2 s); request timeout 10 s;
-max body 2 MB (streamed, aborted beyond); max 5 redirects, each re-validated by
-SSRF guard and scope check; identifying User-Agent
-`WebsiteCrawler2027/1.0 (+<repo URL>)`. `robots.txt` evaluated for that UA.
+**Politeness and limits.** Per-job concurrency 4 (1 until the start page is
+done); per-host minimum delay 250 ms between request starts (or
+`Crawl-delay` if larger, capped at 2 s); request timeout 10 s; max body 2 MB
+(declared length checked first, then streamed and aborted beyond); max 5
+redirects, each hop re-validated by the SSRF guard and the scope check, loops
+detected; at most `3 × max_pages` fetch attempts; wall-clock budget 90 s;
+identifying User-Agent `WebsiteCrawler2027/<version> (+<repo URL>)`.
 
-**Deduplication** (`dedupe.py`). Exact: SHA-256 of normalized extracted text.
-Near-duplicate: 64-bit SimHash over word 3-shingles; a page within Hamming
-distance ≤ 3 of an accepted page is marked duplicate and excluded from the KB
-and report (kept in the crawl log).
+**Deduplication** (`dedupe.py`). Exact: SHA-256 of normalized page text.
+Near-duplicate: 64-bit SimHash over word 3-shingles for pages with at least
+50 words; a page within Hamming distance ≤ 6 of an accepted page is marked
+duplicate (ADR-012) and excluded from the KB and report (kept in the crawl
+log). A redirect to an already fetched URL is also a duplicate. In Phase 2 the
+text is the page body without scripts and styles; Phase 3 switches to the
+extracted main content.
 
-**Output.** `CrawlResult { pages: [FetchedPage], skipped: [SkipRecord],
-stats: CrawlStats }`, plus progress events (`pages_done`, `pages_queued`,
-`current_url`).
+**Output.** `CrawlResult { start_url, site_host, pages: [FetchedPage],
+skipped: [SkipRecord(url, reason, detail)], warnings, stats: CrawlStats }`,
+plus progress events (`pages_done`, `pages_queued`, `current_url`).
+`FetchedPage.rank` is the order in which the frontier chose the page.
+Skip reasons: `robots_disallowed`, `blocked_url`, `unresolvable_host`,
+`http_error`, `fetch_error`, `timeout`, `non_html`, `too_large`,
+`too_many_redirects`, `out_of_scope_redirect`, `duplicate`, `noindex`.
 
 ### 4.2 Extraction and Developer KB (Phase 3)
 
@@ -325,10 +354,13 @@ pings `/health` on landing to wake the API early.
 ## 7. Security
 
 - **SSRF guard** (`security/ssrf.py`): only `http`/`https`, ports 80/443;
-  resolve the hostname and reject loopback, private (RFC 1918), link-local,
-  CGNAT, multicast, reserved, IPv6 ULA/link-local, and cloud metadata
-  addresses; re-check after every redirect; reject IP-literal hosts and
-  credentials in URLs.
+  reject IP-literal hosts, credentials in URLs and local names (`localhost`,
+  `*.local`, `*.internal`, dotless hosts); resolve the hostname and require
+  **every** address to be globally routable (blocks loopback, RFC 1918,
+  link-local, CGNAT, multicast, reserved, IPv6 ULA/link-local, IPv4-mapped
+  IPv6, cloud metadata); re-check every redirect hop; after connecting, check
+  the peer address reported by the transport (catches DNS rebinding between
+  the check and the connection).
 - **Rate limiting**: per client IP (first `X-Forwarded-For` hop set by Render),
   daily counters in memory.
 - **BYOK keys**: header only, never logged (log filter redacts `X-LLM-Key`),
