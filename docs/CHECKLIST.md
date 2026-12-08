@@ -101,7 +101,7 @@ Legend: `[ ]` todo · `[x]` done · `[~]` deferred
 - [x] P3.20 Chunker property tests (size bounds, no empty, overlap)
 - [x] P3.21 `llms.txt` format test
 - [x] P3.22 Manual KB review on 3 real sites, notes in PROGRESS.md
-- [ ] P3.23 PR merged, tag `v0.3.0`
+- [x] P3.23 PR merged, tag `v0.3.0`
 
 ## P4 Job API and pipeline
 - [ ] P4.01 Models: `JobRequest`, `JobStatus`, `JobResult`, `ErrorResponse` (+ Swagger examples)

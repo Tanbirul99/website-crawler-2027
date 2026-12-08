@@ -7,10 +7,10 @@
 
 | Field | Value |
 |---|---|
-| Current phase | **P3: Extraction and Developer KB** (code complete on `phase-3-extraction`; PR + tag `v0.3.0` left) |
+| Current phase | **P4: Job API and pipeline** (not started; waits for the user's go-ahead) |
 | Also open | Deployment (P1.20-P1.22) moved to Phase 7 as P7.00 (ADR-014) |
-| Next phase | P4: Job API and pipeline |
-| Overall | 2 / 7 phases done (P1 without deployment, P2) |
+| Next phase | P5: AI report engine |
+| Overall | 3 / 7 phases done (P1 without deployment, P2, P3) |
 | Last updated | 2026-12-08 |
 | Live web URL | not deployed yet |
 | Live API URL | not deployed yet |
@@ -22,7 +22,7 @@
 |---|---|---|---|
 | P1 Foundation and walking skeleton | Done | v0.1.0 | Deployment items P1.20-P1.22 deferred to P7 (ADR-014) |
 | P2 Crawler engine | Done | v0.2.0 | PR #1 merged |
-| P3 Extraction and Developer KB | In progress | | P3.01-P3.22 done; P3.23 (PR, tag) left |
+| P3 Extraction and Developer KB | Done | v0.3.0 | PR #2 merged |
 | P4 Job API and pipeline | Not started | | |
 | P5 AI report engine | Not started | | |
 | P6 Web experience | Not started | | |
@@ -32,9 +32,8 @@ Status values: Not started · In progress · Blocked · Done
 
 ## Next step
 
-1. **Finish Phase 3:** push `phase-3-extraction`, open the PR, green CI, merge,
-   tag `v0.3.0` (P3.23).
-2. **Then Phase 4** (job API and pipeline) on `phase-4-jobs`, when the user agrees.
+Phase 4 (job API and pipeline) on branch `phase-4-jobs`, once the user agrees:
+start with P4.01 onward in `docs/CHECKLIST.md`.
 
 ## Deployment notes (for P7.00)
 
@@ -105,6 +104,7 @@ None.
   Problems found and fixed: lost table cells, lost landing headings, repeated
   og:title/description, "¶" in headings, and a quadratic node comparison that
   hung on a 1.7 MB page (ADR-015).
+- Later the same day: PR #2 merged after green CI; tag `v0.3.0` pushed.
 
 ### 2026-12-08: Phase 1 and 2 closed
 - PR #1 (Phase 2) merged into `main` with a merge commit after green CI;
