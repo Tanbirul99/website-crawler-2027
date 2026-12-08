@@ -2,10 +2,12 @@
 
 uv run python -m app.cli crawl https://example.com --max-pages 15 --max-depth 3
 uv run python -m app.cli kb https://example.com --out out/example
+uv run python -m app.cli export-openapi [--check]
 """
 
 import argparse
 import asyncio
+import json
 import sys
 from collections import Counter
 from pathlib import Path
@@ -16,6 +18,7 @@ from app.crawler.models import CrawlProgress, CrawlResult
 from app.extract.kb import build_kb, kb_files
 from app.models import DeveloperKB
 
+OPENAPI_PATH = Path(__file__).resolve().parents[2] / "web" / "lib" / "openapi.json"
 KB_TOP_FILES = ("llms.txt", "llms-full.txt", "chunks.jsonl", "manifest.json", "sitemap-tree.json")
 
 
@@ -140,6 +143,32 @@ async def _run_kb(args: argparse.Namespace) -> int:
     return 0
 
 
+def openapi_text() -> str:
+    from app.main import create_app
+
+    return json.dumps(create_app().openapi(), indent=2, ensure_ascii=False) + "\n"
+
+
+def _run_export_openapi(args: argparse.Namespace) -> int:
+    """Write the OpenAPI schema for the web app's generated types (ADR-008)."""
+    out = Path(args.out)
+    text = openapi_text()
+    if args.check:
+        current = out.read_text(encoding="utf-8") if out.exists() else ""
+        if current != text:
+            print(
+                f"error: {out} is out of date; run `uv run python -m app.cli export-openapi`.",
+                file=sys.stderr,
+            )
+            return 1
+        print(f"{out} is up to date.")
+        return 0
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(text, encoding="utf-8", newline="\n")
+    print(f"Wrote {out}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m app.cli", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -161,6 +190,14 @@ def build_parser() -> argparse.ArgumentParser:
     kb_cmd.add_argument("--max-depth", type=int, default=None)
     kb_cmd.add_argument("--quiet", action="store_true", help="Print only the summary.")
     kb_cmd.add_argument("--no-jina", action="store_true", help="Never call Jina Reader.")
+
+    openapi_cmd = commands.add_parser(
+        "export-openapi", help="Write the API's OpenAPI schema to web/lib/openapi.json."
+    )
+    openapi_cmd.add_argument("--out", default=str(OPENAPI_PATH))
+    openapi_cmd.add_argument(
+        "--check", action="store_true", help="Fail if the file differs instead of writing it."
+    )
     return parser
 
 
@@ -175,6 +212,8 @@ def main(argv: list[str] | None = None) -> int:
         return asyncio.run(_run_crawl(args))
     if args.command == "kb":
         return asyncio.run(_run_kb(args))
+    if args.command == "export-openapi":
+        return _run_export_openapi(args)
     return 1  # pragma: no cover - argparse enforces the choices
 
 

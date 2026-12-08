@@ -90,6 +90,21 @@ class CrawlConfig(BaseModel):
     extract: ExtractConfig = ExtractConfig()
 
 
+class JobsConfig(BaseModel):
+    """Job API limits (ARCHITECTURE §6). Jobs live in memory only (ADR-004)."""
+
+    ttl_minutes: int = 60
+    max_jobs: int = 50
+    max_concurrent: int = 2
+    # Whole job (crawl + KB + report); the crawl itself stops at CrawlConfig.time_budget_s.
+    budget_s: float = 150.0
+    daily_jobs_server_key: int = 5
+    daily_jobs_byok: int = 20
+    # Render puts the client address first in X-Forwarded-For. Off by default so a
+    # local or directly exposed server cannot be fooled by a forged header.
+    trust_forwarded_for: bool = False
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="WC_",
@@ -111,6 +126,7 @@ class Settings(BaseSettings):
 
     crawl: CrawlConfig = CrawlConfig()
     chunk: ChunkConfig = ChunkConfig()
+    jobs: JobsConfig = JobsConfig()
 
 
 @lru_cache

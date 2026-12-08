@@ -39,6 +39,9 @@ jobs:
       - name: Test
         run: uv run pytest --cov=app --cov-report=term-missing
 
+      - name: OpenAPI schema is up to date
+        run: uv run python -m app.cli export-openapi --check
+
   web:
     name: Web (lint + typecheck + test + build)
     runs-on: ubuntu-latest
