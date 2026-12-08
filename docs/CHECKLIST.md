@@ -129,39 +129,39 @@ Legend: `[ ]` todo · `[x]` done · `[~]` deferred
 - [x] P4.23 PR merged, tag `v0.4.0`
 
 ## P5 AI report engine
-- [ ] P5.01 `LLMProvider` protocol
-- [ ] P5.02 `FakeProvider` (deterministic, schema-valid output)
-- [ ] P5.03 `GeminiProvider` (server key, JSON schema output, error classes)
-- [ ] P5.04 `GroqProvider` (server key, JSON output, error classes)
-- [ ] P5.05 `ClaudeProvider` BYOK (haiku-5-5 map, opus-5-5 reduce, refusal handling)
-- [ ] P5.06 Provider router: chain, skip-on-quota, retries with backoff
-- [ ] P5.07 Token estimation + per-page trimming
-- [ ] P5.08 Priority-based page selection within budget
-- [ ] P5.09 Strategy: single-pass
-- [ ] P5.10 Strategy: batched map-reduce (3-5 pages per map call)
-- [ ] P5.11 `PageNotes` + `Report` Pydantic schemas
-- [ ] P5.12 Prompt: site-type classification
-- [ ] P5.13 Prompt: map
-- [ ] P5.14 Prompt: reduce
-- [ ] P5.15 Prompt: single-pass
-- [ ] P5.16 Prompt: citation repair
-- [ ] P5.17 `PROMPT_VERSION` recorded in report meta
-- [ ] P5.18 Bangla (`bn`) output instructions
-- [ ] P5.19 Citation validation, coverage score, repair below 80%
-- [ ] P5.20 Length tier: auto selection + override
-- [ ] P5.21 `not_found`, reading time, meta assembly
-- [ ] P5.22 Pipeline `summarizing` stage
-- [ ] P5.23 BYOK headers wired; key wiped after use
-- [ ] P5.24 `completed_partial` when chain exhausted
-- [ ] P5.25 `cli report <url> [--lang] [--provider]`
-- [ ] P5.26 `scripts/eval_report.py`
-- [ ] P5.27 Tests: both strategies with `FakeProvider`
-- [ ] P5.28 Tests: fallback chain + partial completion
-- [ ] P5.29 Tests: citation validation + length tiers
-- [ ] P5.30 Test: keys never appear in logs
-- [ ] P5.31 Eval on 5 real sites saved to `docs/evals/<date>.md`, criteria met
+- [x] P5.01 `LLMProvider` protocol
+- [x] P5.02 `FakeProvider` (deterministic, schema-valid output)
+- [x] P5.03 `GeminiProvider` (server key, JSON schema output, error classes)
+- [x] P5.04 `GroqProvider` (server key, JSON output, error classes)
+- [x] P5.05 `ClaudeProvider` BYOK (haiku-5-5 map, opus-5-5 reduce, refusal handling)
+- [x] P5.06 Provider router: chain, skip-on-quota, retries with backoff
+- [x] P5.07 Token estimation + per-page trimming
+- [x] P5.08 Priority-based page selection within budget
+- [x] P5.09 Strategy: single-pass
+- [x] P5.10 Strategy: batched map-reduce (3-5 pages per map call)
+- [x] P5.11 `PageNotes` + `Report` Pydantic schemas
+- [x] P5.12 Prompt: site-type classification
+- [x] P5.13 Prompt: map
+- [x] P5.14 Prompt: reduce
+- [x] P5.15 Prompt: single-pass
+- [x] P5.16 Prompt: citation repair
+- [x] P5.17 `PROMPT_VERSION` recorded in report meta
+- [x] P5.18 Bangla (`bn`) output instructions
+- [x] P5.19 Citation validation, coverage score, repair below 80%
+- [x] P5.20 Length tier: auto selection + override
+- [x] P5.21 `not_found`, reading time, meta assembly
+- [x] P5.22 Pipeline `summarizing` stage
+- [x] P5.23 BYOK headers wired; key wiped after use
+- [x] P5.24 `completed_partial` when chain exhausted
+- [x] P5.25 `cli report <url> [--lang] [--provider]`
+- [x] P5.26 `scripts/eval_report.py`
+- [x] P5.27 Tests: both strategies with `FakeProvider`
+- [x] P5.28 Tests: fallback chain + partial completion
+- [x] P5.29 Tests: citation validation + length tiers
+- [x] P5.30 Test: keys never appear in logs
+- [ ] P5.31 Eval on 5 real sites saved to `docs/evals/<date>.md`, criteria met (needs the user's free Gemini/Groq keys)
 - [ ] P5.32 Bangla reports reviewed by the user (2 sites)
-- [ ] P5.33 Deployed; Render env has Gemini + Groq keys
+- [~] P5.33 Deployed; Render env has Gemini + Groq keys (deferred to Phase 7, ADR-014)
 - [ ] P5.34 PR merged, tag `v0.5.0`
 
 ## P6 Web experience

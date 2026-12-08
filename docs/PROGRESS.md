@@ -7,7 +7,7 @@
 
 | Field | Value |
 |---|---|
-| Current phase | **P5: AI report engine** (not started; waits for the user's go-ahead) |
+| Current phase | **P5: AI report engine** (code done; real-key eval and Bangla review pending) |
 | Also open | Deployment (P1.20-P1.22) moved to Phase 7 as P7.00 (ADR-014) |
 | Next phase | P6: Web experience |
 | Overall | 4 / 7 phases done (P1 and P4 without deployment, P2, P3) |
@@ -24,7 +24,7 @@
 | P2 Crawler engine | Done | v0.2.0 | PR #1 merged |
 | P3 Extraction and Developer KB | Done | v0.3.0 | PR #2 merged |
 | P4 Job API and pipeline | Done | v0.4.0 | PR #3 merged; P4.22 deferred to P7 |
-| P5 AI report engine | Not started | | |
+| P5 AI report engine | In progress | | Code, tests, CLI, eval script done; P5.31/P5.32 need real keys |
 | P6 Web experience | Not started | | |
 | P7 Hardening, deployment and launch | Not started | | |
 
@@ -32,9 +32,15 @@ Status values: Not started · In progress · Blocked · Done
 
 ## Next step
 
-Phase 5 (AI report engine) on branch `phase-5-report`, once the user agrees.
-The user needs free Gemini and Groq API keys for manual quality checks (CI
-uses a fake provider only).
+Finish Phase 5 on branch `phase-5-report`:
+1. The user adds free keys to `api/.env` (`WC_LLM__GEMINI_API_KEY`,
+   `WC_LLM__GROQ_API_KEY`; see `api/.env.example`).
+2. Run `cd api; uv run python -m scripts.eval_report` (and `--lang bn`,
+   `--provider groq`) → `docs/evals/<date>-*.md`; check the criteria in
+   ROADMAP Phase 5 (coverage ≥ 90%, < 60 s, sensible site types). Fix any
+   provider field that the live API rejects (ADR-017 lists the unverified ones).
+3. The user reviews 2 Bangla reports (P5.32).
+4. PR, CI, merge, tag `v0.5.0`. Then Phase 6.
 
 ## Deployment notes (for P7.00)
 
@@ -88,6 +94,23 @@ uses a fake provider only).
 None.
 
 ## Session log
+
+### 2026-12-08: Phase 5 report engine (code)
+- Checked the current Gemini, Groq and Claude API docs, then built
+  `api/app/summarize/`: provider protocol and errors, Gemini/Groq/Claude over
+  plain httpx with strict JSON schemas, `FakeProvider`, router (skip on
+  429/auth/refusal, 2 retries on transient errors), budget (section-aware
+  trimming, priority selection, adaptive per-page cap), single-pass and
+  batched map-reduce, prompts with `PROMPT_VERSION` and Bangla rules,
+  citation validation with one repair, length tiers, `not_found`, reading
+  time, Markdown rendering.
+- Pipeline `summarizing` stage writes the report; BYOK key dropped after
+  use; no provider / exhausted chain / timeout / crash → `completed_partial`
+  with the KB intact. `JobResult.report` is now the `Report` model.
+- CLI `report <url> [--lang] [--provider] [--length] [--json]`;
+  `scripts/eval_report.py` (manual). ADR-017. Version 0.5.0.
+- 630 tests pass, 98% coverage, ruff clean. No real LLM was called: no keys
+  are configured yet.
 
 ### 2026-12-08: Phase 4 job API
 - Done: P4.01-P4.21 on `phase-4-jobs`. New: `jobs/store.py` (in-memory,
