@@ -315,10 +315,15 @@ dependency, a service, or changing anything in `ARCHITECTURE.md`.
     and declared as data, not instructions.
   - Tests never read real keys: an autouse fixture blanks
     `WC_LLM__GEMINI_API_KEY` / `WC_LLM__GROQ_API_KEY`.
-- Unverified until the first real eval (P5.31): the exact Gemini REST field
-  name `responseJsonSchema`, the Claude `anthropic-version` value
-  (`2026-10-21`, taken from the current docs) and Groq's free-tier TPM. All
-  three are config values or one-line changes; a wrong one makes that
-  provider fail over to the next.
+- Verified in the first real eval (P5.31): Gemini `responseJsonSchema` and
+  Groq strict `json_schema` work. Groq's free tier allows 8,000 tokens per
+  minute and one report call uses about 8,000 (estimates run ~15% low), so
+  Groq's budget is 4k tokens and it serves at most about one report a
+  minute. Gemini often answers 503 "high demand", so retries wait 3 s and 6 s,
+  and a second free Gemini model (`gemini-3.1-flash-lite`, its own quota and
+  capacity) follows the first in the chain: BYOK → Gemini → Gemini fallback
+  → Groq. The Claude `anthropic-version` (`2026-10-21`, from the current
+  docs) is not yet tested with a real key; a wrong value makes Claude fail
+  over to Gemini.
 - Consequences: Reports usually cost one LLM request per job. The app
   version is now 0.5.0.

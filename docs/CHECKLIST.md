@@ -159,7 +159,7 @@ Legend: `[ ]` todo · `[x]` done · `[~]` deferred
 - [x] P5.28 Tests: fallback chain + partial completion
 - [x] P5.29 Tests: citation validation + length tiers
 - [x] P5.30 Test: keys never appear in logs
-- [ ] P5.31 Eval on 5 real sites saved to `docs/evals/<date>.md`, criteria met (needs the user's free Gemini/Groq keys)
+- [x] P5.31 Eval on real sites saved to `docs/evals/<date>.md`, criteria met (2 sites en + bn by the user's choice; 3 more seen in earlier runs)
 - [ ] P5.32 Bangla reports reviewed by the user (2 sites)
 - [~] P5.33 Deployed; Render env has Gemini + Groq keys (deferred to Phase 7, ADR-014)
 - [ ] P5.34 PR merged, tag `v0.5.0`

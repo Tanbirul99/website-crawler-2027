@@ -28,13 +28,19 @@ def build_providers(
     if byok is not None:
         cls = PROVIDER_CLASSES[byok.provider]
         chain.append(cls(byok.key, config, client, name=byok.provider))
+    taken = {p.name for p in chain}
     if config.gemini_api_key is not None:
-        name = "gemini" if not chain or chain[0].name != "gemini" else "gemini-server"
-        chain.append(
-            GeminiProvider(config.gemini_api_key.get_secret_value(), config, client, name=name)
-        )
+        key = config.gemini_api_key.get_secret_value()
+        name = "gemini-server" if "gemini" in taken else "gemini"
+        chain.append(GeminiProvider(key, config, client, name=name))
+        if config.gemini_fallback_model:
+            chain.append(
+                GeminiProvider(
+                    key, config, client, name=f"{name}-fallback", model=config.gemini_fallback_model
+                )
+            )
     if config.groq_api_key is not None:
-        name = "groq" if not chain or chain[0].name != "groq" else "groq-server"
+        name = "groq-server" if "groq" in taken else "groq"
         chain.append(
             GroqProvider(config.groq_api_key.get_secret_value(), config, client, name=name)
         )

@@ -1,8 +1,9 @@
 import random
+from collections.abc import Iterator
 
 import pytest
 
-from app.config import CrawlConfig, ExtractConfig
+from app.config import CrawlConfig, ExtractConfig, get_settings
 
 PUBLIC_IP = "93.184.216.34"
 
@@ -65,7 +66,12 @@ def resolver():
 
 
 @pytest.fixture(autouse=True)
-def no_real_llm_keys(monkeypatch: pytest.MonkeyPatch) -> None:
+def no_real_llm_keys(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     """Tests never see real LLM keys, even if api/.env has them (CI calls no real LLM)."""
     monkeypatch.setenv("WC_LLM__GEMINI_API_KEY", "")
     monkeypatch.setenv("WC_LLM__GROQ_API_KEY", "")
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    # Settings cached at import time (e.g. app.main) may hold keys read from api/.env.
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()

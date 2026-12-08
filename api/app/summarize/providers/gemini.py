@@ -14,9 +14,16 @@ BLOCKED = {"SAFETY", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII", "RECITATION"}
 
 class GeminiProvider:
     def __init__(
-        self, api_key: str, config: LLMConfig, client: httpx.AsyncClient, *, name: str = "gemini"
+        self,
+        api_key: str,
+        config: LLMConfig,
+        client: httpx.AsyncClient,
+        *,
+        name: str = "gemini",
+        model: str | None = None,
     ) -> None:
         self.name = name
+        self.model = model or config.gemini_model
         self.context_tokens = config.gemini_context_tokens
         self.job_tokens = config.gemini_job_tokens
         self._key = api_key
@@ -24,7 +31,7 @@ class GeminiProvider:
         self._client = client
 
     def model_for(self, step: Step) -> str:
-        return self._config.gemini_model
+        return self.model
 
     async def generate_json[T: BaseModel](
         self, system: str, user: str, schema: type[T], *, step: Step = "reduce"
@@ -43,7 +50,7 @@ class GeminiProvider:
         data = await post_json(
             self._client,
             self.name,
-            f"{config.gemini_base_url}/models/{config.gemini_model}:generateContent",
+            f"{config.gemini_base_url}/models/{self.model}:generateContent",
             headers={"x-goog-api-key": self._key},
             body=body,
             timeout_s=config.timeout_s,

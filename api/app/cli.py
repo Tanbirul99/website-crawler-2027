@@ -167,7 +167,7 @@ def chain_for(choice: str, config: LLMConfig, client: httpx.AsyncClient) -> list
         byok_only = config.model_copy(update={"gemini_api_key": None, "groq_api_key": None})
         return build_providers(byok_only, client, ByokKey("claude", key)) if key else []
     chain = build_providers(config, client)
-    return chain if choice == "auto" else [p for p in chain if p.name == choice]
+    return chain if choice == "auto" else [p for p in chain if p.name.startswith(choice)]
 
 
 async def make_report(

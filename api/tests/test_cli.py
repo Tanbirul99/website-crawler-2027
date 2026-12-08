@@ -199,7 +199,10 @@ async def test_chain_for_choices() -> None:
     config = LLMConfig(gemini_api_key=SecretStr("g"), groq_api_key=SecretStr("q"))
     async with httpx.AsyncClient() as client:
         assert [p.name for p in cli.chain_for("groq", config, client)] == ["groq"]
-        assert [p.name for p in cli.chain_for("auto", config, client)] == ["gemini", "groq"]
+        gemini = [p.name for p in cli.chain_for("gemini", config, client)]
+        assert gemini == ["gemini", "gemini-fallback"]
+        names = [p.name for p in cli.chain_for("auto", config, client)]
+        assert names == ["gemini", "gemini-fallback", "groq"]
         with pytest.MonkeyPatch.context() as mp:
             mp.setenv("ANTHROPIC_API_KEY", "k")
             assert [p.name for p in cli.chain_for("claude", config, client)] == ["claude"]

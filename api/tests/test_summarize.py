@@ -311,11 +311,16 @@ async def test_render_markdown() -> None:
 async def test_chain_order_byok_then_server_keys() -> None:
     config = LLMConfig(gemini_api_key=SecretStr("g"), groq_api_key=SecretStr("q"))
     async with httpx.AsyncClient() as client:
-        assert [p.name for p in build_providers(config, client)] == ["gemini", "groq"]
+        chain = build_providers(config, client)
+        assert [p.name for p in chain] == ["gemini", "gemini-fallback", "groq"]
+        assert chain[1].model_for("reduce") == "gemini-3.1-flash-lite"
         names = [p.name for p in build_providers(config, client, ByokKey("claude", "k"))]
-        assert names == ["claude", "gemini", "groq"]
+        assert names == ["claude", "gemini", "gemini-fallback", "groq"]
         names = [p.name for p in build_providers(config, client, ByokKey("gemini", "k"))]
-        assert names == ["gemini", "gemini-server", "groq"]
+        assert names == ["gemini", "gemini-server", "gemini-server-fallback", "groq"]
+        single = config.model_copy(update={"gemini_fallback_model": None})
+        names = [p.name for p in build_providers(single, client, ByokKey("groq", "k"))]
+        assert names == ["groq", "gemini", "groq-server"]
         assert build_providers(LLMConfig(), client) == []
     assert LLMConfig(gemini_api_key="  ").gemini_api_key is None
 
@@ -452,3 +457,10 @@ async def test_claude_models_per_step_and_refusal() -> None:
 async def test_fake_provider_rejects_unknown_schemas() -> None:
     with pytest.raises(TypeError):
         await FakeProvider().generate_json("s", "u", Claim)
+
+
+def test_tests_never_see_real_llm_keys() -> None:
+    from app.config import get_settings
+
+    llm = get_settings().llm
+    assert llm.gemini_api_key is None and llm.groq_api_key is None

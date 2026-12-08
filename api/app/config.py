@@ -122,6 +122,9 @@ class LLMConfig(BaseModel):
 
     gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta"
     gemini_model: str = "gemini-3.5-flash-lite"
+    # A second free model with its own quota and capacity, tried when the first is
+    # overloaded (503 "high demand") or out of quota. Empty to disable.
+    gemini_fallback_model: str | None = "gemini-3.1-flash-lite"
     gemini_context_tokens: int = 100_000
     gemini_job_tokens: int = 40_000
     gemini_max_output_tokens: int = 16_000
@@ -130,8 +133,8 @@ class LLMConfig(BaseModel):
     groq_model: str = "openai/gpt-oss-120b"
     # The free tier allows only a few thousand tokens per minute, so Groq gets
     # one small single-pass call with shorter page excerpts.
-    groq_context_tokens: int = 5_000
-    groq_job_tokens: int = 5_000
+    groq_context_tokens: int = 4_000
+    groq_job_tokens: int = 4_000
     groq_max_output_tokens: int = 6_000
     groq_reasoning_effort: str | None = "low"
 
@@ -147,7 +150,7 @@ class LLMConfig(BaseModel):
     temperature: float = 0.2
     # Transient errors (5xx, timeouts, invalid output) are retried this often per provider.
     retries: int = 2
-    backoff_s: float = 1.5
+    backoff_s: float = 3.0
     map_concurrency: int = 2
 
     # Budget and strategy.
