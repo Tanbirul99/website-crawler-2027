@@ -31,11 +31,10 @@ Status values: Not started · In progress · Blocked · Done
 
 ## Next step
 
-Finish Phase 1 (P1.18-P1.24). Nothing is committed yet.
+Finish Phase 1 (P1.18-P1.24).
 
-1. **First commits (Claude, once the user asks):** commit the planning docs on
-   `main` (`docs: project plan and architecture`), then create
-   `phase-1-foundation` and commit the skeleton there.
+1. **First commits: done.** Planning docs and the Phase 1 skeleton are
+   committed on `main` (no phase branch was used for this first phase).
 2. **GitHub (user):** create an empty public repo `website-crawler-2027`
    (no README/license/gitignore), share the URL. Claude adds the remote and
    pushes both branches, then the user opens the PR (gh CLI is not installed).
