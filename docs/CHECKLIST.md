@@ -126,7 +126,7 @@ Legend: `[ ]` todo · `[x]` done · `[~]` deferred
 - [x] P4.20 Rate-limit, TTL and concurrency tests
 - [x] P4.21 Full pipeline test on mocked mini-site
 - [~] P4.22 Deployed to Render; real 15-page job verified via Swagger (deferred to Phase 7, ADR-014; verified locally)
-- [ ] P4.23 PR merged, tag `v0.4.0`
+- [x] P4.23 PR merged, tag `v0.4.0`
 
 ## P5 AI report engine
 - [ ] P5.01 `LLMProvider` protocol
