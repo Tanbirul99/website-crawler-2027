@@ -1,0 +1,18 @@
+{
+  "method": "trafilatura",
+  "word_count": 228,
+  "metadata": {
+    "title": "How we cut solar pump costs by 40% | Greenfield Blog",
+    "description": "Lessons from two years of installing solar irrigation pumps in river villages.",
+    "lang": "en",
+    "canonical": "https://site.example/blog/solar-pump-costs/",
+    "published": "2026-03-14T09:00:00+06:00",
+    "modified": "2026-04-02",
+    "site_name": "Greenfield",
+    "og": {
+      "og:title": "How we cut solar pump costs by 40%",
+      "og:site_name": "Greenfield",
+      "og:type": "article"
+    }
+  }
+}

@@ -1,9 +1,17 @@
-"""Crawl orchestration: robots → sitemaps → prioritized, polite, deduplicated fetching."""
+"""Crawl orchestration: robots → sitemaps → prioritized, polite, deduplicated fetching.
+
+Each fetched page is extracted right away (trafilatura, with the Jina Reader
+fallback for JavaScript shells), so duplicate detection works on the main
+content rather than on navigation and footers.
+"""
 
 import asyncio
+import re
 import time
 from collections import deque
 from collections.abc import Callable
+from contextlib import AsyncExitStack
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from urllib.parse import urljoin, urlsplit
 
@@ -11,7 +19,7 @@ from app.config import CrawlConfig
 from app.crawler.dedupe import DuplicateDetector
 from app.crawler.fetcher import Fetcher, FetchError, FetchResult
 from app.crawler.frontier import Frontier, FrontierEntry, locale_of
-from app.crawler.html import parse_html
+from app.crawler.html import ParsedPage, parse_html
 from app.crawler.models import (
     CrawlProgress,
     CrawlResult,
@@ -22,9 +30,24 @@ from app.crawler.models import (
 from app.crawler.normalize import in_scope, normalize_url, path_depth, skip_reason
 from app.crawler.robots import RobotsPolicy
 from app.crawler.sitemap import SitemapError, parse_sitemap
+from app.extract.content import ExtractedContent, content_from_markdown, extract_content
+from app.extract.jina import JinaError, JinaReader
+from app.extract.jsdetect import is_js_shell
 from app.security.ssrf import Resolver, UrlRejectedError, system_resolver
 
 ProgressCallback = Callable[[CrawlProgress], None]
+
+_MARKDOWN_LINK_RE = re.compile(r"\[[^\]]*\]\((https?://[^)\s]+)\)")
+
+
+@dataclass
+class _Processed:
+    """A fetched page after link parsing and (unless skipped) extraction."""
+
+    result: FetchResult
+    parsed: ParsedPage
+    content: ExtractedContent | None
+    js_shell: bool = False
 
 
 class CrawlError(Exception):
@@ -45,9 +68,13 @@ async def crawl(
     resolver: Resolver = system_resolver,
     on_progress: ProgressCallback | None = None,
 ) -> CrawlResult:
-    """Crawl one website and return its most important pages."""
-    async with Fetcher(config, resolver) as fetcher:
-        run = _CrawlRun(config, fetcher, max_pages, max_depth, on_progress)
+    """Crawl one website and return its most important pages, already extracted."""
+    async with AsyncExitStack() as stack:
+        fetcher = await stack.enter_async_context(Fetcher(config, resolver))
+        jina = None
+        if config.extract.jina_enabled:
+            jina = await stack.enter_async_context(JinaReader(config.extract, config.user_agent))
+        run = _CrawlRun(config, fetcher, max_pages, max_depth, on_progress, jina)
         return await run.execute(url)
 
 
@@ -59,9 +86,11 @@ class _CrawlRun:
         max_pages: int | None,
         max_depth: int | None,
         on_progress: ProgressCallback | None,
+        jina: JinaReader | None = None,
     ) -> None:
         self.config = config
         self.fetcher = fetcher
+        self.jina = jina
         self.max_pages = _clamp(max_pages or config.max_pages_default, 1, config.max_pages_limit)
         self.max_depth = _clamp(
             config.max_depth_default if max_depth is None else max_depth, 0, config.max_depth_limit
@@ -75,6 +104,7 @@ class _CrawlRun:
         self.fetched_urls: set[str] = set()
         self.discovered: set[str] = set()
         self.ranks: dict[str, int] = {}
+        self.js_skipped = 0
 
     async def execute(self, url: str) -> CrawlResult:
         started = time.perf_counter()
@@ -99,6 +129,10 @@ class _CrawlRun:
 
         await self._crawl_loop(frontier, robots, host, start)
 
+        if self.js_skipped:
+            self.warnings.append(
+                f"{self.js_skipped} page(s) need JavaScript to show their text and were skipped."
+            )
         self.stats.pages_accepted = len(self.pages)
         self.stats.pages_skipped = len(self.skipped)
         self.stats.duration_ms = int((time.perf_counter() - started) * 1000)
@@ -176,7 +210,7 @@ class _CrawlRun:
         loop = asyncio.get_running_loop()
         deadline = loop.time() + self.config.time_budget_s
         max_fetches = self.max_pages * self.config.max_fetch_factor
-        pending: dict[asyncio.Task[FetchResult | FetchError], FrontierEntry] = {}
+        pending: dict[asyncio.Task[_Processed | FetchError], FrontierEntry] = {}
         rank = 0
         timed_out = False
         start_handled = False
@@ -201,7 +235,7 @@ class _CrawlRun:
                     rank += 1
                     self.ranks[entry.url] = rank
                     self.stats.fetch_attempts += 1
-                    task = asyncio.create_task(self._fetch(entry.url, host))
+                    task = asyncio.create_task(self._process(entry.url, host))
                     pending[task] = entry
 
                 if not pending:
@@ -239,18 +273,47 @@ class _CrawlRun:
             self.stats.stopped_reason = "max_fetches"
             self.warnings.append("Crawl stopped early: too many pages could not be used.")
 
-    async def _fetch(self, url: str, host: str) -> FetchResult | FetchError:
+    async def _process(self, url: str, host: str) -> _Processed | FetchError:
         try:
-            return await self.fetcher.fetch(url, scope_host=host)
+            result = await self.fetcher.fetch(url, scope_host=host)
+            html = result.text()
+            parsed = parse_html(html)
+            if parsed.noindex or result.final_url in self.fetched_urls:
+                return _Processed(result, parsed, None)
+            extract_config = self.config.extract
+            content = await asyncio.to_thread(
+                extract_content, html, result.final_url, extract_config
+            )
+            if not is_js_shell(html, content.text, extract_config):
+                return _Processed(result, parsed, content)
+            self.stats.js_shells += 1
+            content = await self._jina_fallback(result.final_url, content)
+            return _Processed(result, parsed, content, js_shell=True)
         except FetchError as exc:
             return exc
         except Exception as exc:  # noqa: BLE001 - one bad page must never end the crawl
             return FetchError("fetch_error", type(exc).__name__)
 
+    async def _jina_fallback(self, url: str, content: ExtractedContent) -> ExtractedContent:
+        if self.jina is None or not self.jina.reserve():
+            return content
+        try:
+            page = await self.jina.read(url)
+        except JinaError as exc:
+            self.warnings.append(f"Jina Reader failed for {url}: {exc}")
+            return content
+        self.stats.jina_calls += 1
+        if len(page.markdown) <= len(content.markdown):
+            return content
+        metadata = content.metadata
+        if not metadata.title and page.title:
+            metadata = metadata.model_copy(update={"title": page.title})
+        return content_from_markdown(page.markdown, metadata, "jina")
+
     def _handle(
         self,
         entry: FrontierEntry,
-        outcome: FetchResult | FetchError,
+        outcome: _Processed | FetchError,
         frontier: Frontier,
         host: str,
     ) -> None:
@@ -258,7 +321,8 @@ class _CrawlRun:
             self._skip(entry.url, outcome.reason, outcome.detail)  # type: ignore[arg-type]
             return
 
-        final = outcome.final_url
+        result = outcome.result
+        final = result.final_url
         if final in self.fetched_urls:
             self._skip(entry.url, "duplicate", f"redirects to {final}")
             self.stats.duplicates += 1
@@ -266,10 +330,15 @@ class _CrawlRun:
         self.fetched_urls.add(final)
         frontier.mark_done(final)
 
-        parsed = parse_html(outcome.text())
+        parsed = outcome.parsed
+        content = outcome.content
         if not parsed.nofollow and entry.depth < self.max_depth:
             base = urljoin(final, parsed.base_href) if parsed.base_href else final
-            for href, nofollow in parsed.links:
+            links = list(parsed.links)
+            if content is not None and content.method == "jina":
+                # A JavaScript shell has no <a> tags; the rendered Markdown does.
+                links += [(href, False) for href in _MARKDOWN_LINK_RE.findall(content.markdown)]
+            for href, nofollow in links:
                 if nofollow:
                     continue
                 link = normalize_url(href, base=base)
@@ -288,8 +357,20 @@ class _CrawlRun:
         if parsed.noindex:
             self._skip(entry.url, "noindex")
             return
+        if content is None:  # only when another task already fetched the same final URL
+            self._skip(entry.url, "duplicate", f"same page as {final}")
+            self.stats.duplicates += 1
+            return
+        if outcome.js_shell and content.method != "jina":
+            # Without a rendered version the text is only "please enable JavaScript".
+            self.js_skipped += 1
+            self._skip(entry.url, "no_content", "needs JavaScript to show its text")
+            return
+        if content.word_count == 0:
+            self._skip(entry.url, "no_content", "no readable text found")
+            return
 
-        fingerprint = self.detector.fingerprint(parsed.text)
+        fingerprint = self.detector.fingerprint(content.text)
         match = self.detector.check(fingerprint)
         if match is not None:
             self._skip(entry.url, "duplicate", f"{match.kind} duplicate of {match.original_url}")
@@ -304,15 +385,18 @@ class _CrawlRun:
                 final_url=final,
                 depth=entry.depth,
                 score=round(entry.score, 4),
-                status_code=outcome.status_code,
-                title=parsed.title,
-                text=parsed.text,
-                html=outcome.text(),
-                word_count=fingerprint.word_count,
+                status_code=result.status_code,
+                title=content.metadata.title or parsed.title,
+                text=content.text,
+                markdown=content.markdown,
+                metadata=content.metadata,
+                extraction=content.method,
+                js_shell=outcome.js_shell,
+                word_count=content.word_count,
                 content_hash=fingerprint.content_hash,
                 links_found=len(parsed.links),
                 fetched_at=datetime.now(UTC),
-                elapsed_ms=outcome.elapsed_ms,
+                elapsed_ms=result.elapsed_ms,
             )
         )
 

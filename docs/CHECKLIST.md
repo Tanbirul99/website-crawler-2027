@@ -35,12 +35,12 @@ Legend: `[ ]` todo · `[x]` done · `[~]` deferred
 - [x] P1.16 GitHub Actions CI: `api` job (sync, ruff, pytest)
 - [x] P1.17 GitHub Actions CI: `web` job (ci, lint, typecheck, test, build)
 - [x] P1.18 Public GitHub repo created and pushed
-- [ ] P1.19 `main` protected, CI required
+- [x] P1.19 `main` protected, CI required
 - [~] P1.20 Render free web service deployed from `api/` (deferred to Phase 7, ADR-014)
 - [~] P1.21 Vercel project deployed from `web/` (deferred to Phase 7, ADR-014)
 - [~] P1.22 Live page shows "API online"; URLs recorded in PROGRESS.md (deferred to Phase 7, ADR-014)
-- [ ] P1.23 Secret scan of history clean
-- [ ] P1.24 PR merged, tag `v0.1.0`
+- [x] P1.23 Secret scan of history clean
+- [x] P1.24 PR merged, tag `v0.1.0`
 
 ## P2 Crawler engine
 - [x] P2.01 SSRF: scheme and port allow-list
@@ -76,31 +76,31 @@ Legend: `[ ]` todo · `[x]` done · `[~]` deferred
 - [x] P2.31 Mocked mini-site integration test (~15 pages, traps included)
 - [x] P2.32 Coverage ≥ 85% for `crawler/` and `security/`
 - [x] P2.33 Manual crawl of 3 real sites, notes in PROGRESS.md
-- [ ] P2.34 ADRs for any deviations; PR merged, tag `v0.2.0`
+- [x] P2.34 ADRs for any deviations; PR merged, tag `v0.2.0`
 
 ## P3 Extraction and Developer KB
-- [ ] P3.01 trafilatura → Markdown (tables, links, headings kept)
-- [ ] P3.02 Metadata extraction (title, description, lang, canonical, dates, og, word count)
-- [ ] P3.03 Fallback when trafilatura returns nothing
-- [ ] P3.04 JS-shell detection heuristic
-- [ ] P3.05 Jina Reader client (per-job cap, timeout)
-- [ ] P3.06 Extraction wired into crawl loop; dedupe on extracted text
-- [ ] P3.07 Heading-aware chunker (token estimate, overlap, `heading_path`)
-- [ ] P3.08 Chunker avoids splitting code blocks and tables
-- [ ] P3.09 `pages/*.md` with YAML front matter, stable slugs
-- [ ] P3.10 `llms.txt` generator
-- [ ] P3.11 `llms-full.txt` generator
-- [ ] P3.12 `chunks.jsonl` generator
-- [ ] P3.13 `manifest.json` (site info, pages, stats, generator version)
-- [ ] P3.14 `sitemap-tree.json` (path hierarchy)
-- [ ] P3.15 Pydantic models: `ExtractedPage`, `Chunk`, `DeveloperKB`
-- [ ] P3.16 `cli kb <url> --out <dir>`
-- [ ] P3.17 Saved HTML fixtures (blog, docs, landing, pricing table, SPA shell)
-- [ ] P3.18 Golden-file extraction tests
-- [ ] P3.19 JS-detect + Jina path tests (mocked)
-- [ ] P3.20 Chunker property tests (size bounds, no empty, overlap)
-- [ ] P3.21 `llms.txt` format test
-- [ ] P3.22 Manual KB review on 3 real sites, notes in PROGRESS.md
+- [x] P3.01 trafilatura → Markdown (tables, links, headings kept)
+- [x] P3.02 Metadata extraction (title, description, lang, canonical, dates, og, word count)
+- [x] P3.03 Fallback when trafilatura returns nothing
+- [x] P3.04 JS-shell detection heuristic
+- [x] P3.05 Jina Reader client (per-job cap, timeout)
+- [x] P3.06 Extraction wired into crawl loop; dedupe on extracted text
+- [x] P3.07 Heading-aware chunker (token estimate, overlap, `heading_path`)
+- [x] P3.08 Chunker avoids splitting code blocks and tables
+- [x] P3.09 `pages/*.md` with YAML front matter, stable slugs
+- [x] P3.10 `llms.txt` generator
+- [x] P3.11 `llms-full.txt` generator
+- [x] P3.12 `chunks.jsonl` generator
+- [x] P3.13 `manifest.json` (site info, pages, stats, generator version)
+- [x] P3.14 `sitemap-tree.json` (path hierarchy)
+- [x] P3.15 Pydantic models: `ExtractedPage`, `Chunk`, `DeveloperKB`
+- [x] P3.16 `cli kb <url> --out <dir>`
+- [x] P3.17 Saved HTML fixtures (blog, docs, landing, pricing table, SPA shell)
+- [x] P3.18 Golden-file extraction tests
+- [x] P3.19 JS-detect + Jina path tests (mocked)
+- [x] P3.20 Chunker property tests (size bounds, no empty, overlap)
+- [x] P3.21 `llms.txt` format test
+- [x] P3.22 Manual KB review on 3 real sites, notes in PROGRESS.md
 - [ ] P3.23 PR merged, tag `v0.3.0`
 
 ## P4 Job API and pipeline

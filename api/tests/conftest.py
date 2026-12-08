@@ -2,7 +2,7 @@ import random
 
 import pytest
 
-from app.config import CrawlConfig
+from app.config import CrawlConfig, ExtractConfig
 
 PUBLIC_IP = "93.184.216.34"
 
@@ -50,7 +50,13 @@ def make_resolver(table: dict[str, list[str]] | None = None):
 
 @pytest.fixture
 def config() -> CrawlConfig:
-    return CrawlConfig(min_delay_s=0.0, max_crawl_delay_s=0.01, time_budget_s=10.0)
+    # Jina is off by default in tests; tests that need it enable it and mock r.jina.ai.
+    return CrawlConfig(
+        min_delay_s=0.0,
+        max_crawl_delay_s=0.01,
+        time_budget_s=10.0,
+        extract=ExtractConfig(jina_enabled=False),
+    )
 
 
 @pytest.fixture

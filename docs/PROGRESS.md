@@ -7,10 +7,10 @@
 
 | Field | Value |
 |---|---|
-| Current phase | **P2: Crawler engine** (code complete on `phase-2-crawler`, not committed yet; PR + tag left) |
-| Also open | P1.19 (branch protection) and P1.24 (tag `v0.1.0`); deployment moved to Phase 7 (ADR-014) |
-| Next phase | P3: Extraction and Developer KB |
-| Overall | 0 / 7 phases done (P1 and P2 each wait only on publishing steps) |
+| Current phase | **P3: Extraction and Developer KB** (code complete on `phase-3-extraction`; PR + tag `v0.3.0` left) |
+| Also open | Deployment (P1.20-P1.22) moved to Phase 7 as P7.00 (ADR-014) |
+| Next phase | P4: Job API and pipeline |
+| Overall | 2 / 7 phases done (P1 without deployment, P2) |
 | Last updated | 2026-12-08 |
 | Live web URL | not deployed yet |
 | Live API URL | not deployed yet |
@@ -20,9 +20,9 @@
 
 | Phase | Status | Tag | Notes |
 |---|---|---|---|
-| P1 Foundation and walking skeleton | In progress | | P1.01-P1.18 done; P1.20-P1.22 deferred to P7; P1.19, P1.24 left |
-| P2 Crawler engine | In progress | | P2.01-P2.33 done; P2.34 (PR merged, tag) left |
-| P3 Extraction and Developer KB | Not started | | |
+| P1 Foundation and walking skeleton | Done | v0.1.0 | Deployment items P1.20-P1.22 deferred to P7 (ADR-014) |
+| P2 Crawler engine | Done | v0.2.0 | PR #1 merged |
+| P3 Extraction and Developer KB | In progress | | P3.01-P3.22 done; P3.23 (PR, tag) left |
 | P4 Job API and pipeline | Not started | | |
 | P5 AI report engine | Not started | | |
 | P6 Web experience | Not started | | |
@@ -32,14 +32,9 @@ Status values: Not started · In progress · Blocked · Done
 
 ## Next step
 
-1. **Finish Phase 2:** commit the work on `phase-2-crawler` (when the user
-   asks), push the branch, open a PR with `gh pr create`, wait for green CI,
-   merge, tag `v0.2.0`.
-2. **Finish Phase 1 without deploying:** tag `v0.1.0` on the Phase 1 commit
-   (`b47fd16`) and, if the user agrees, protect `main` with required CI checks
-   (P1.19). Deployment is done once, in Phase 7 (ADR-014). Render/Vercel
-   settings for that step are kept below under "Deployment notes".
-3. **Then Phase 3** on branch `phase-3-extraction`, starting with P3.01-P3.03.
+1. **Finish Phase 3:** push `phase-3-extraction`, open the PR, green CI, merge,
+   tag `v0.3.0` (P3.23).
+2. **Then Phase 4** (job API and pipeline) on `phase-4-jobs`, when the user agrees.
 
 ## Deployment notes (for P7.00)
 
@@ -61,6 +56,11 @@ Status values: Not started · In progress · Blocked · Done
 - Check current free-tier limits of Render, Gemini, Groq and Jina Reader at
   sign-up time and record them here.
 - Choose the 4 showcase sites for the examples gallery (Phase 7).
+- Extraction refinements for later (not needed for Phase 3 criteria):
+  page descriptions taken from listing pages can be long run-on text (use the
+  first prose paragraph instead); python.org shows a site-wide "Notice: This
+  page displays a fallback..." line; several python.org job pages share one
+  title. `__version__` is still 0.1.0; bump it when tagging.
 - Possible crawler refinements (not needed for Phase 2 criteria): paths
   starting with `_` (e.g. `/_llm-test/`) could get a low-value penalty;
   `/jobs/` and similar listing roots still rank high.
@@ -87,6 +87,35 @@ Status values: Not started · In progress · Blocked · Done
 None.
 
 ## Session log
+
+### 2026-12-08: Phase 3 extraction and Developer KB
+- Done: P3.01-P3.22 on `phase-3-extraction`. New `app/extract/`:
+  `content.py` (trafilatura Markdown, metadata, table-cell repair,
+  structural fallback), `jsdetect.py`, `jina.py` (capped, mocked in tests),
+  `chunker.py` (heading-aware, 100-700 tokens, overlap, code/table safe),
+  `kb.py` (pages/*.md, llms.txt, llms-full.txt, chunks.jsonl,
+  manifest.json, sitemap-tree.json). Extraction runs inside the crawl loop;
+  dedupe uses extracted text. New CLI: `python -m app.cli kb <url> --out <dir>`.
+  Dependency: trafilatura 2.4.0 (Apache-2.0, ADR-002).
+- Tests: 546 passing, 97% coverage. Golden tests for 6 handwritten fixtures
+  (blog, docs, landing, pricing, SPA shell, Next.js SSR), 300-document
+  chunker property test, Jina paths with respx.
+- Real KB runs (15 pages each): fastapi.tiangolo.com 15 pages / 552 chunks
+  in 7.4 s; python.org 15 pages / 87 chunks; brac.net 15 pages / 39 chunks.
+  Problems found and fixed: lost table cells, lost landing headings, repeated
+  og:title/description, "¶" in headings, and a quadratic node comparison that
+  hung on a 1.7 MB page (ADR-015).
+
+### 2026-12-08: Phase 1 and 2 closed
+- PR #1 (Phase 2) merged into `main` with a merge commit after green CI;
+  tags `v0.1.0` (on `b47fd16`) and `v0.2.0` (on the merge commit) pushed.
+- `main` protected (P1.19): PR required (0 approvals, so a solo owner can
+  merge), both CI checks required, no force pushes or deletion; admins can
+  still bypass in an emergency.
+- Secret scan of the whole history (P1.23): only `.env.example` files with
+  placeholder values; no key patterns (Google, Anthropic, Groq, GitHub,
+  AWS, private keys) found.
+- Branch `phase-3-extraction` created.
 
 ### 2026-12-08: Phase 2 crawler engine
 - Done: P2.01-P2.33 on branch `phase-2-crawler`. New modules:

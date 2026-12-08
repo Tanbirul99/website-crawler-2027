@@ -5,6 +5,7 @@ import pytest
 from app import cli
 from app.crawler.engine import CrawlError
 from app.crawler.models import CrawlProgress, CrawlResult, CrawlStats, FetchedPage, SkipRecord
+from app.extract.content import PageMetadata
 
 
 def fake_result() -> CrawlResult:
@@ -17,7 +18,9 @@ def fake_result() -> CrawlResult:
         status_code=200,
         title="A very long page title that will certainly be shortened in the table",
         text="hello",
-        html="<p>hello</p>",
+        markdown="hello",
+        metadata=PageMetadata(title="Shop", site_name="Shop"),
+        extraction="trafilatura",
         word_count=1,
         content_hash="abc",
         links_found=3,
@@ -68,3 +71,78 @@ def test_crawl_command_reports_errors(
 
     assert code == 2
     assert "blocked_url" in capsys.readouterr().err
+
+
+def test_kb_command_writes_the_knowledge_base(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path
+) -> None:
+    seen = {}
+
+    async def fake_crawl(url, config, *, max_pages, max_depth, on_progress):
+        seen["jina"] = config.extract.jina_enabled
+        return fake_result()
+
+    monkeypatch.setattr(cli, "crawl", fake_crawl)
+    out_dir = tmp_path / "kb"
+
+    code = cli.main(["kb", "https://shop.example", "--out", str(out_dir), "--no-jina"])
+
+    assert code == 0 and seen["jina"] is False
+    names = {p.relative_to(out_dir).as_posix() for p in out_dir.rglob("*") if p.is_file()}
+    assert names == {
+        "llms.txt",
+        "llms-full.txt",
+        "chunks.jsonl",
+        "manifest.json",
+        "sitemap-tree.json",
+        "pages/index.md",
+    }
+    assert (out_dir / "llms.txt").read_text(encoding="utf-8").startswith("# Shop\n")
+    out = capsys.readouterr().out
+    assert "Accepted 1 pages" in out  # crawl table printed first
+    assert "pages:  1 (trafilatura 1)" in out
+    assert "chunks: 1 (tokens min" in out
+
+
+def test_kb_command_refuses_a_non_empty_folder_without_force(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path
+) -> None:
+    async def fake_crawl(*args, **kwargs):
+        return fake_result()
+
+    monkeypatch.setattr(cli, "crawl", fake_crawl)
+    (tmp_path / "notes.txt").write_text("keep me")
+    (tmp_path / "pages").mkdir()
+    (tmp_path / "pages" / "old.md").write_text("stale")
+
+    assert cli.main(["kb", "https://shop.example", "--out", str(tmp_path)]) == 2
+    assert "not empty" in capsys.readouterr().err
+
+    assert (
+        cli.main(["kb", "https://shop.example", "--out", str(tmp_path), "--force", "--quiet"]) == 0
+    )
+    assert (tmp_path / "notes.txt").read_text() == "keep me"  # files we do not own stay
+    assert not (tmp_path / "pages" / "old.md").exists()  # stale pages are replaced
+    out = capsys.readouterr().out
+    assert "Accepted" not in out  # --quiet prints only the summary
+    assert "Knowledge base for Shop" in out
+
+
+def test_kb_command_reports_crawl_errors(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path
+) -> None:
+    async def failing_crawl(*args, **kwargs):
+        raise CrawlError("robots_disallowed", "Not allowed.")
+
+    monkeypatch.setattr(cli, "crawl", failing_crawl)
+    assert cli.main(["kb", "https://shop.example", "--out", str(tmp_path / "x")]) == 2
+    assert not (tmp_path / "x").exists()
+
+
+def test_format_kb_without_chunks(tmp_path) -> None:
+    from app.extract.kb import build_kb
+
+    result = fake_result()
+    result.pages = []
+    kb = build_kb(result)
+    assert "chunks: 0" in cli.format_kb(kb, tmp_path)

@@ -53,11 +53,11 @@ world" now removes deployment risk from the end of the project.
 placeholder page; live Render URL answering `/health`.
 
 **Completion criteria**
-- [ ] `uv run pytest` and `npm test` pass locally and in CI.
-- [ ] `ruff check`, `ruff format --check`, `npm run lint`, `npm run typecheck`,
+- [x] `uv run pytest` and `npm test` pass locally and in CI.
+- [x] `ruff check`, `ruff format --check`, `npm run lint`, `npm run typecheck`,
       `npm run build` all pass.
 - [ ] *(Deferred to Phase 7, ADR-014)* The live Vercel page shows "API online" after the Render service wakes.
-- [ ] No secret is committed (`git log -p | grep -i key` finds only placeholders).
+- [x] No secret is committed (`git log -p | grep -i key` finds only placeholders).
 
 **Independent test.** Run both apps locally; the page reports the API status.
 (The live check moved to Phase 7, ADR-014.)
@@ -98,16 +98,16 @@ them safely and politely. This is the first intellectual core of the project.
 working `crawl` CLI.
 
 **Completion criteria**
-- [ ] SSRF tests block `127.0.0.1`, `10.x`, `169.254.169.254`, `[::1]`,
+- [x] SSRF tests block `127.0.0.1`, `10.x`, `169.254.169.254`, `[::1]`,
       a hostname resolving to a private IP, and a redirect to one.
-- [ ] Normalization tests cover every rule in ARCHITECTURE §4.1.
-- [ ] Mini-site integration test: correct page set, robots-disallowed page
+- [x] Normalization tests cover every rule in ARCHITECTURE §4.1.
+- [x] Mini-site integration test: correct page set, robots-disallowed page
       skipped, duplicates detected, priority order puts `/about` and
       `/pricing` before `/blog/page/7`.
-- [ ] A crawl never exceeds `max_pages`, `max_depth` or the wall-clock budget.
-- [ ] Manual run of the CLI on 3 real public sites finishes in < 60 s each and
+- [x] A crawl never exceeds `max_pages`, `max_depth` or the wall-clock budget.
+- [x] Manual run of the CLI on 3 real public sites finishes in < 60 s each and
       the top-ranked pages look sensible (note results in PROGRESS.md).
-- [ ] Coverage of `crawler/` and `security/` ≥ 85%.
+- [x] Coverage of `crawler/` and `security/` ≥ 85%.
 
 **Independent test.** `uv run python -m app.cli crawl https://example.com`.
 
@@ -143,13 +143,13 @@ the first of the two products.
 KB folder.
 
 **Completion criteria**
-- [ ] Golden tests pass for at least 5 fixture pages (blog, docs, landing,
+- [x] Golden tests pass for at least 5 fixture pages (blog, docs, landing,
       pricing table, SPA shell).
-- [ ] JS-shell fixture triggers the Jina path (mocked); normal pages never do.
-- [ ] Every chunk is within 100-700 estimated tokens and has `url` and
+- [x] JS-shell fixture triggers the Jina path (mocked); normal pages never do.
+- [x] Every chunk is within 100-700 estimated tokens and has `url` and
       `heading_path`.
-- [ ] `llms.txt` lists every accepted page exactly once with a description.
-- [ ] Manual `kb` run on 3 real sites; output reviewed and looks clean
+- [x] `llms.txt` lists every accepted page exactly once with a description.
+- [x] Manual `kb` run on 3 real sites; output reviewed and looks clean
       (note any extraction problems in PROGRESS.md).
 
 **Independent test.** `uv run python -m app.cli kb https://example.com --out out/`.

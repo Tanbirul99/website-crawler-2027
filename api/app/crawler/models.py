@@ -5,6 +5,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from app.extract.content import ExtractionMethod, PageMetadata
+
 SkipReasonCode = Literal[
     "robots_disallowed",
     "blocked_url",
@@ -19,6 +21,7 @@ SkipReasonCode = Literal[
     "out_of_scope_redirect",
     "duplicate",
     "noindex",
+    "no_content",
 ]
 
 StopReason = Literal["completed", "max_pages", "max_fetches", "time_budget"]
@@ -32,8 +35,11 @@ class FetchedPage(BaseModel):
     score: float
     status_code: int
     title: str
-    text: str
-    html: str = Field(repr=False)
+    text: str = Field(repr=False, description="Plain text of the extracted main content.")
+    markdown: str = Field(repr=False)
+    metadata: PageMetadata
+    extraction: ExtractionMethod
+    js_shell: bool = False
     word_count: int
     content_hash: str
     links_found: int
@@ -55,6 +61,8 @@ class CrawlStats(BaseModel):
     sitemap_urls: int = 0
     links_discovered: int = 0
     external_links: int = 0
+    js_shells: int = 0
+    jina_calls: int = 0
     robots: str = "missing"
     crawl_delay_s: float | None = None
     stopped_reason: StopReason = "completed"

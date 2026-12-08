@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Quickstart - Tidewater SDK Docs</title>
+  <meta name="description" content="Install the Tidewater SDK and send your first tide forecast request in five minutes.">
+  <link rel="canonical" href="https://docs.tidewater.example/quickstart/">
+</head>
+<body>
+  <nav class="topbar"><a href="/">Tidewater Docs</a> <a href="/quickstart/">Quickstart</a> <a href="/reference/">API reference</a> <a href="https://github.com/tidewater">GitHub</a></nav>
+  <div class="layout">
+    <aside class="sidebar">
+      <ul><li><a href="/quickstart/">Quickstart</a></li><li><a href="/guides/auth/">Authentication</a></li><li><a href="/guides/errors/">Errors</a></li><li><a href="/reference/">Reference</a></li></ul>
+    </aside>
+    <main>
+      <h1>Quickstart</h1>
+      <p>This guide shows how to install the Tidewater SDK and request a tide forecast for any coastal station. You need Python 3.11 or newer and a free API key.</p>
+      <h2>Install</h2>
+      <p>Install the package from PyPI:</p>
+      <pre><code class="language-bash">pip install tidewater</code></pre>
+      <h2>Make your first request</h2>
+      <p>Create a client with your key and ask for the next three high tides:</p>
+      <pre><code class="language-python">from tidewater import Client
+
+client = Client(api_key="YOUR_KEY")
+forecast = client.forecast(station="chittagong", days=1)
+for tide in forecast.high_tides[:3]:
+    print(tide.time, tide.height_m)
+</code></pre>
+      <h3>Parameters</h3>
+      <table>
+        <thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>station</code></td><td>string</td><td>Station id from the station list</td></tr>
+          <tr><td><code>days</code></td><td>integer</td><td>Forecast length, 1 to 7 days</td></tr>
+        </tbody>
+      </table>
+      <h2>Next steps</h2>
+      <p>Read the <a href="/guides/auth/">authentication guide</a> to keep your key safe, or browse the <a href="/reference/">API reference</a> for every endpoint.</p>
+    </main>
+  </div>
+  <footer>Tidewater Docs · Built with love · <a href="/changelog/">Changelog</a></footer>
+</body>
+</html>

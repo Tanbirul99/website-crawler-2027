@@ -207,6 +207,9 @@ Skip reasons: `robots_disallowed`, `blocked_url`, `unresolvable_host`,
 
 ### 4.2 Extraction and Developer KB (Phase 3)
 
+Implementation notes and deviations (empty-cell repair, structural fallback, title
+cleanup, JS shells without Jina skipped, chunk bound exception): ADR-015.
+
 - `content.py`: trafilatura with Markdown output, links and tables kept,
   comments removed. Metadata: title, description, language, canonical URL,
   published/modified dates when present, `og:` tags, word count.

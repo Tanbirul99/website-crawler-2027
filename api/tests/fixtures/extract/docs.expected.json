@@ -1,0 +1,14 @@
+{
+  "method": "trafilatura",
+  "word_count": 123,
+  "metadata": {
+    "title": "Quickstart - Tidewater SDK Docs",
+    "description": "Install the Tidewater SDK and send your first tide forecast request in five minutes.",
+    "lang": "en",
+    "canonical": "https://docs.tidewater.example/quickstart/",
+    "published": null,
+    "modified": null,
+    "site_name": null,
+    "og": {}
+  }
+}
