@@ -29,6 +29,34 @@ class ScoreWeights(BaseModel):
     diversity: float = 0.2
 
 
+class ExtractConfig(BaseModel):
+    """Main-content extraction and the Jina Reader fallback (ARCHITECTURE §4.2)."""
+
+    # Below this many words, retry trafilatura in recall mode and keep the longer text.
+    recall_min_words: int = 50
+    # A page is a JS shell when its extracted text is shorter than this ...
+    js_shell_max_chars: int = 200
+    # ... and it has an empty app mount node or inline scripts are this share of the HTML.
+    js_shell_script_ratio: float = 0.7
+
+    jina_enabled: bool = True
+    jina_base_url: str = "https://r.jina.ai/"
+    jina_max_calls: int = 5
+    jina_timeout_s: float = 20.0
+    jina_max_bytes: int = 2 * 1024 * 1024
+
+
+class ChunkConfig(BaseModel):
+    """Heading-aware chunking; token counts are estimates (characters / 4)."""
+
+    target_tokens: int = 500
+    min_tokens: int = 100
+    max_tokens: int = 700
+    overlap_tokens: int = 50
+    # Larger blocks (paragraph, code block, table) are split before packing.
+    max_block_tokens: int = 400
+
+
 class CrawlConfig(BaseModel):
     """Limits and politeness rules for one crawl."""
 
@@ -59,6 +87,7 @@ class CrawlConfig(BaseModel):
 
     user_agent: str = f"{USER_AGENT_TOKEN}/{__version__} (+{REPO_URL})"
     weights: ScoreWeights = ScoreWeights()
+    extract: ExtractConfig = ExtractConfig()
 
 
 class Settings(BaseSettings):
@@ -81,6 +110,7 @@ class Settings(BaseSettings):
     cors_origin_regex: str | None = None
 
     crawl: CrawlConfig = CrawlConfig()
+    chunk: ChunkConfig = ChunkConfig()
 
 
 @lru_cache

@@ -1,16 +1,22 @@
 """Command-line tools for running each pipeline stage on its own.
 
 uv run python -m app.cli crawl https://example.com --max-pages 15 --max-depth 3
+uv run python -m app.cli kb https://example.com --out out/example
 """
 
 import argparse
 import asyncio
 import sys
 from collections import Counter
+from pathlib import Path
 
-from app.config import get_settings
+from app.config import CrawlConfig, get_settings
 from app.crawler.engine import CrawlError, crawl
 from app.crawler.models import CrawlProgress, CrawlResult
+from app.extract.kb import build_kb, kb_files
+from app.models import DeveloperKB
+
+KB_TOP_FILES = ("llms.txt", "llms-full.txt", "chunks.jsonl", "manifest.json", "sitemap-tree.json")
 
 
 def _shorten(text: str, width: int) -> str:
@@ -19,12 +25,13 @@ def _shorten(text: str, width: int) -> str:
 
 def format_crawl(result: CrawlResult) -> str:
     lines = [f"Crawl of {result.start_url}", ""]
-    header = f"{'#':>3}  {'score':>6}  {'d':>1}  {'words':>5}  {'title':<40}  url"
+    header = f"{'#':>3}  {'score':>6}  {'d':>1}  {'words':>5}  {'via':<11}  {'title':<40}  url"
     lines += [header, "-" * len(header)]
     for page in sorted(result.pages, key=lambda p: p.rank):
         lines.append(
             f"{page.rank:>3}  {page.score:>6.3f}  {page.depth:>1}  {page.word_count:>5}  "
-            f"{_shorten(page.title or '(no title)', 40):<40}  {page.final_url}"
+            f"{page.extraction:<11}  {_shorten(page.title or '(no title)', 40):<40}  "
+            f"{page.final_url}"
         )
 
     if result.skipped:
@@ -41,8 +48,38 @@ def format_crawl(result: CrawlResult) -> str:
         f"{s.duration_ms / 1000:.1f}s (stopped: {s.stopped_reason}).",
         f"robots.txt: {s.robots}; sitemap URLs: {s.sitemap_urls}; links found: "
         f"{s.links_discovered} internal, {s.external_links} external; duplicates: {s.duplicates}.",
+        f"JavaScript-only pages: {s.js_shells} (Jina Reader calls: {s.jina_calls}).",
     ]
     return "\n".join(lines)
+
+
+def format_kb(kb: DeveloperKB, out: Path) -> str:
+    methods = Counter(p.extraction for p in kb.pages)
+    sizes = [c.tokens for c in kb.chunks]
+    lines = [
+        f"Knowledge base for {kb.site.title} ({kb.site.host}) written to {out}",
+        f"  pages:  {len(kb.pages)} ({', '.join(f'{m} {n}' for m, n in methods.most_common())})",
+        f"  words:  {sum(p.word_count for p in kb.pages)}",
+    ]
+    if sizes:
+        lines.append(
+            f"  chunks: {len(sizes)} (tokens min {min(sizes)}, "
+            f"avg {sum(sizes) // len(sizes)}, max {max(sizes)})"
+        )
+    else:
+        lines.append("  chunks: 0")
+    lines.append(f"  files:  {', '.join(KB_TOP_FILES)}, pages/*.md")
+    return "\n".join(lines)
+
+
+def write_kb(kb: DeveloperKB, out: Path) -> None:
+    """Write the KB files; replaces only files this tool owns (top files and pages/*.md)."""
+    pages_dir = out / "pages"
+    pages_dir.mkdir(parents=True, exist_ok=True)
+    for stale in pages_dir.glob("*.md"):
+        stale.unlink()
+    for name, content in kb_files(kb).items():
+        (out / name).write_text(content, encoding="utf-8", newline="\n")
 
 
 def _progress(progress: CrawlProgress) -> None:
@@ -52,20 +89,54 @@ def _progress(progress: CrawlProgress) -> None:
     )
 
 
-async def _run_crawl(args: argparse.Namespace) -> int:
-    settings = get_settings()
+async def _crawl_or_report(args: argparse.Namespace, config: CrawlConfig) -> CrawlResult | None:
     try:
-        result = await crawl(
+        return await crawl(
             args.url,
-            settings.crawl,
+            config,
             max_pages=args.max_pages,
             max_depth=args.max_depth,
             on_progress=None if args.quiet else _progress,
         )
     except CrawlError as exc:
         print(f"error ({exc.code}): {exc.message}", file=sys.stderr)
+        return None
+
+
+def _crawl_config(args: argparse.Namespace) -> CrawlConfig:
+    config = get_settings().crawl
+    if getattr(args, "no_jina", False):
+        config = config.model_copy(
+            update={"extract": config.extract.model_copy(update={"jina_enabled": False})}
+        )
+    return config
+
+
+async def _run_crawl(args: argparse.Namespace) -> int:
+    result = await _crawl_or_report(args, _crawl_config(args))
+    if result is None:
         return 2
     print(format_crawl(result))
+    return 0
+
+
+async def _run_kb(args: argparse.Namespace) -> int:
+    out = Path(args.out)
+    if out.exists() and any(out.iterdir()) and not args.force:
+        print(
+            f"error: {out} is not empty; choose another folder or pass --force "
+            "(replaces the KB files and pages/*.md there).",
+            file=sys.stderr,
+        )
+        return 2
+    result = await _crawl_or_report(args, _crawl_config(args))
+    if result is None:
+        return 2
+    kb = build_kb(result, get_settings().chunk)
+    write_kb(kb, out)
+    if not args.quiet:
+        print(format_crawl(result), end="\n\n")
+    print(format_kb(kb, out))
     return 0
 
 
@@ -78,6 +149,18 @@ def build_parser() -> argparse.ArgumentParser:
     crawl_cmd.add_argument("--max-pages", type=int, default=None)
     crawl_cmd.add_argument("--max-depth", type=int, default=None)
     crawl_cmd.add_argument("--quiet", action="store_true", help="Do not print progress.")
+    crawl_cmd.add_argument("--no-jina", action="store_true", help="Never call Jina Reader.")
+
+    kb_cmd = commands.add_parser(
+        "kb", help="Crawl a website and write its Developer Knowledge Base to a folder."
+    )
+    kb_cmd.add_argument("url")
+    kb_cmd.add_argument("--out", required=True, help="Output folder (created if missing).")
+    kb_cmd.add_argument("--force", action="store_true", help="Write into a non-empty folder.")
+    kb_cmd.add_argument("--max-pages", type=int, default=None)
+    kb_cmd.add_argument("--max-depth", type=int, default=None)
+    kb_cmd.add_argument("--quiet", action="store_true", help="Print only the summary.")
+    kb_cmd.add_argument("--no-jina", action="store_true", help="Never call Jina Reader.")
     return parser
 
 
@@ -90,6 +173,8 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.command == "crawl":
         return asyncio.run(_run_crawl(args))
+    if args.command == "kb":
+        return asyncio.run(_run_kb(args))
     return 1  # pragma: no cover - argparse enforces the choices
 
 

@@ -1,0 +1,17 @@
+{
+  "method": "fallback",
+  "word_count": 70,
+  "metadata": {
+    "title": "Nodi Health — clinic visits without the queue",
+    "description": "Book a clinic visit from your phone and see a doctor without waiting in line.",
+    "lang": "bn",
+    "canonical": null,
+    "published": null,
+    "modified": null,
+    "site_name": "Nodi Health",
+    "og": {
+      "og:site_name": "Nodi Health",
+      "og:image": "https://nodi.example/og.png"
+    }
+  }
+}
