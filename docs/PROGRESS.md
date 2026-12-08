@@ -7,7 +7,7 @@
 
 | Field | Value |
 |---|---|
-| Current phase | **P6: Web experience** (not started; waits for the user's go-ahead) |
+| Current phase | **P6: Web experience** (started: dependencies only) |
 | Also open | Deployment (P1.20-P1.22) moved to Phase 7 as P7.00 (ADR-014) |
 | Next phase | P6: Web experience |
 | Overall | 5 / 7 phases done (P1, P4, P5 without deployment; P2, P3) |
@@ -33,8 +33,25 @@ Status values: Not started · In progress · Blocked · Done
 ## Next step
 
 Finish Phase 5 on branch `phase-5-report`:
-Phase 6 (web experience), once the user agrees. Phase 5 is merged and
-tagged `v0.5.0`; the user approved the Bangla reports on 2026-12-08.
+Continue Phase 6 on branch `phase-6-web` (user approved; keep it fast,
+high-level; broad manual testing happens at the end, before deployment):
+- Installed so far: `@tanstack/react-query`, `react-markdown`, `remark-gfm`,
+  `jszip`, `openapi-typescript` (dev); shadcn `tabs dialog input label select
+  tooltip separator`. Record them in an ADR-018 (remark-gfm is new; the
+  others are in the agreed stack).
+- Next.js 16.5 with `cacheComponents: true`: route `params` is a Promise;
+  read it inside `<Suspense>` (or use `generateStaticParams`). Read
+  `web/node_modules/next/dist/docs/` before using other APIs (web/AGENTS.md).
+- Plan: `lib/api-types.ts` (openapi-typescript from `lib/openapi.json`),
+  typed client + error-code messages, Query hooks; landing (form, advanced
+  options, BYOK dialog in sessionStorage, How it works, examples, warm-up);
+  `/jobs/[id]` (stepper, progress, warnings, errors, retry; tabs Report / KB);
+  report view (sections, citation hover cards, site-type badge, meta,
+  not-found, print CSS); KB view (file tree, Markdown viewer without raw
+  HTML, copy, llms.txt, chunks, ZIP mirroring `kb_files()` in
+  `api/app/extract/kb.py`, JSON download); `completed_partial` view;
+  `/examples/[slug]` from `public/examples/*.json`; dark mode; a few Vitest
+  tests. Then docs, PR, `v0.6.0`.
 
 ## Deployment notes (for P7.00)
 
@@ -88,6 +105,11 @@ tagged `v0.5.0`; the user approved the Bangla reports on 2026-12-08.
 None.
 
 ## Session log
+
+### 2026-12-08: Phase 5 closed, Phase 6 started
+- Phase 5 merged (PR #4), tagged `v0.5.0`. Phase 6 branch `phase-6-web`
+  created; web dependencies and shadcn components added. The user paused
+  here to continue in a fresh session.
 
 ### 2026-12-08: Phase 5 real-key eval
 - Gemini and Groq work live. Eval (`docs/evals/2026-12-08-auto-{en,bn}.md`):
