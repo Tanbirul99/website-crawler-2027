@@ -35,12 +35,12 @@ Legend: `[ ]` todo · `[x]` done · `[~]` deferred
 - [x] P1.16 GitHub Actions CI: `api` job (sync, ruff, pytest)
 - [x] P1.17 GitHub Actions CI: `web` job (ci, lint, typecheck, test, build)
 - [x] P1.18 Public GitHub repo created and pushed
-- [ ] P1.19 `main` protected, CI required
+- [x] P1.19 `main` protected, CI required
 - [~] P1.20 Render free web service deployed from `api/` (deferred to Phase 7, ADR-014)
 - [~] P1.21 Vercel project deployed from `web/` (deferred to Phase 7, ADR-014)
 - [~] P1.22 Live page shows "API online"; URLs recorded in PROGRESS.md (deferred to Phase 7, ADR-014)
-- [ ] P1.23 Secret scan of history clean
-- [ ] P1.24 PR merged, tag `v0.1.0`
+- [x] P1.23 Secret scan of history clean
+- [x] P1.24 PR merged, tag `v0.1.0`
 
 ## P2 Crawler engine
 - [x] P2.01 SSRF: scheme and port allow-list
@@ -76,7 +76,7 @@ Legend: `[ ]` todo · `[x]` done · `[~]` deferred
 - [x] P2.31 Mocked mini-site integration test (~15 pages, traps included)
 - [x] P2.32 Coverage ≥ 85% for `crawler/` and `security/`
 - [x] P2.33 Manual crawl of 3 real sites, notes in PROGRESS.md
-- [ ] P2.34 ADRs for any deviations; PR merged, tag `v0.2.0`
+- [x] P2.34 ADRs for any deviations; PR merged, tag `v0.2.0`
 
 ## P3 Extraction and Developer KB
 - [ ] P3.01 trafilatura → Markdown (tables, links, headings kept)
