@@ -3,7 +3,7 @@
   "info": {
     "title": "Website Crawler 2027 API",
     "description": "Crawl a website and turn it into a developer knowledge base and a plain-language, citation-backed report.",
-    "version": "0.4.0"
+    "version": "0.5.0"
   },
   "paths": {
     "/health": {
@@ -197,7 +197,7 @@
           "jobs"
         ],
         "summary": "Job Result",
-        "description": "The Developer Knowledge Base (and, from Phase 5, the report) of a finished job.",
+        "description": "The Developer Knowledge Base and the plain-language report of a finished job.",
         "operationId": "job_result_api_jobs__job_id__result_get",
         "parameters": [
           {
@@ -340,6 +340,29 @@
           "tokens"
         ],
         "title": "Chunk"
+      },
+      "Claim": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "description": "One clear, plain-language statement."
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sources",
+            "description": "Source ids of the pages that support this, e.g. ['S1', 'S3']."
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "sources"
+        ],
+        "title": "Claim"
       },
       "DeveloperKB": {
         "properties": {
@@ -548,6 +571,24 @@
         ],
         "title": "ExtractedPage"
       },
+      "FaqEntry": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "title": "Question",
+            "description": "A question an ordinary visitor would ask."
+          },
+          "answer": {
+            "$ref": "#/components/schemas/Claim"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question",
+          "answer"
+        ],
+        "title": "FaqEntry"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -584,6 +625,35 @@
           "version"
         ],
         "title": "HealthResponse"
+      },
+      "Item": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Name of the product, service, program or content."
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "What it is, in one or two plain sentences."
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sources",
+            "description": "Source ids of the pages that support this, e.g. ['S1', 'S3']."
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "description",
+          "sources"
+        ],
+        "title": "Item"
       },
       "JobCreated": {
         "properties": {
@@ -744,9 +814,15 @@
             "$ref": "#/components/schemas/DeveloperKB"
           },
           "report": {
-            "type": "null",
-            "title": "Report",
-            "description": "The plain-language report (Phase 5)."
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Report"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The plain-language report; null if it could not be written."
           }
         },
         "type": "object",
@@ -917,6 +993,258 @@
           "remaining"
         ],
         "title": "QuotaBucket"
+      },
+      "Report": {
+        "properties": {
+          "site_name": {
+            "type": "string",
+            "title": "Site Name"
+          },
+          "site_type": {
+            "type": "string",
+            "enum": [
+              "saas",
+              "ecommerce",
+              "blog_media",
+              "docs",
+              "portfolio_personal",
+              "organization_ngo",
+              "education",
+              "local_business",
+              "other"
+            ],
+            "title": "Site Type"
+          },
+          "one_liner": {
+            "type": "string",
+            "title": "One Liner",
+            "description": "One sentence: what this website is."
+          },
+          "overview": {
+            "items": {
+              "$ref": "#/components/schemas/Claim"
+            },
+            "type": "array",
+            "title": "Overview",
+            "description": "What it is and who runs it."
+          },
+          "offerings": {
+            "items": {
+              "$ref": "#/components/schemas/Item"
+            },
+            "type": "array",
+            "title": "Offerings",
+            "description": "Products, services, programs or content."
+          },
+          "audience": {
+            "items": {
+              "$ref": "#/components/schemas/Claim"
+            },
+            "type": "array",
+            "title": "Audience",
+            "description": "Who it is for."
+          },
+          "how_it_works": {
+            "items": {
+              "$ref": "#/components/schemas/Claim"
+            },
+            "type": "array",
+            "title": "How It Works",
+            "description": "How it works or how to get started."
+          },
+          "pricing": {
+            "items": {
+              "$ref": "#/components/schemas/Claim"
+            },
+            "type": "array",
+            "title": "Pricing",
+            "description": "Prices and plans; empty if not on the pages."
+          },
+          "contact_and_location": {
+            "items": {
+              "$ref": "#/components/schemas/Claim"
+            },
+            "type": "array",
+            "title": "Contact And Location",
+            "description": "Contact details, address, hours."
+          },
+          "key_facts": {
+            "items": {
+              "$ref": "#/components/schemas/Claim"
+            },
+            "type": "array",
+            "title": "Key Facts",
+            "description": "Other important facts."
+          },
+          "trust_signals": {
+            "items": {
+              "$ref": "#/components/schemas/Claim"
+            },
+            "type": "array",
+            "title": "Trust Signals",
+            "description": "Clients, partners, awards, years active, reviews mentioned on the pages."
+          },
+          "faq": {
+            "items": {
+              "$ref": "#/components/schemas/FaqEntry"
+            },
+            "type": "array",
+            "title": "Faq"
+          },
+          "not_found": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Not Found",
+            "description": "Things a visitor would want to know that the pages do not say."
+          },
+          "site_url": {
+            "type": "string",
+            "title": "Site Url"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "bn"
+            ],
+            "title": "Language"
+          },
+          "length_tier": {
+            "type": "string",
+            "enum": [
+              "brief",
+              "standard",
+              "extended"
+            ],
+            "title": "Length Tier"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ReportSource"
+            },
+            "type": "array",
+            "title": "Sources",
+            "description": "The pages behind the source ids."
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ReportMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "site_name",
+          "site_type",
+          "one_liner",
+          "overview",
+          "offerings",
+          "audience",
+          "how_it_works",
+          "pricing",
+          "contact_and_location",
+          "key_facts",
+          "trust_signals",
+          "faq",
+          "not_found",
+          "site_url",
+          "language",
+          "length_tier",
+          "sources",
+          "meta"
+        ],
+        "title": "Report"
+      },
+      "ReportMeta": {
+        "properties": {
+          "pages_used": {
+            "type": "integer",
+            "title": "Pages Used"
+          },
+          "provider": {
+            "type": "string",
+            "title": "Provider",
+            "examples": [
+              "gemini"
+            ]
+          },
+          "model": {
+            "type": "string",
+            "title": "Model",
+            "examples": [
+              "gemini-3.5-flash-lite"
+            ]
+          },
+          "strategy": {
+            "type": "string",
+            "enum": [
+              "single_pass",
+              "map_reduce"
+            ],
+            "title": "Strategy"
+          },
+          "citation_coverage": {
+            "type": "number",
+            "title": "Citation Coverage",
+            "description": "Share of items that cited at least one valid source before cleanup."
+          },
+          "reading_minutes": {
+            "type": "integer",
+            "title": "Reading Minutes"
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At"
+          },
+          "prompt_version": {
+            "type": "string",
+            "title": "Prompt Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pages_used",
+          "provider",
+          "model",
+          "strategy",
+          "citation_coverage",
+          "reading_minutes",
+          "generated_at",
+          "prompt_version"
+        ],
+        "title": "ReportMeta"
+      },
+      "ReportSource": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "examples": [
+              "S1"
+            ]
+          },
+          "page_id": {
+            "type": "string",
+            "title": "Page Id"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "page_id",
+          "url",
+          "title"
+        ],
+        "title": "ReportSource"
       },
       "SiteInfo": {
         "properties": {

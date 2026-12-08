@@ -265,3 +265,65 @@ dependency, a service, or changing anything in `ARCHITECTURE.md`.
 - Consequences: Restarting the server loses running jobs and counters
   (accepted for a free demo). The app version is now 0.4.0.
 
+
+## ADR-017: Report engine details: REST over httpx, budgets, one-call reports
+- Date: 2026-12-08
+- Status: Accepted
+- Context: Phase 5 needs three LLM APIs, a free-tier-friendly number of
+  calls, and reports that survive a provider failing mid-job.
+- Decision:
+  - **No SDKs.** Gemini (`generateContent` with `responseMimeType` +
+    `responseJsonSchema`), Groq (OpenAI-compatible chat completions with
+    `response_format.json_schema`, `strict: true`) and Claude (Messages API
+    with `output_config.format`) are called with plain `httpx`, which the
+    project already uses. No new dependency.
+  - **One schema for all.** Pydantic models are turned into one strict JSON
+    schema subset (references inlined, all properties required,
+    `additionalProperties: false`, no titles/defaults/min-max) that all three
+    accept. Answers are validated with Pydantic again.
+  - **Models (config, changeable via env):** `gemini-3.5-flash-lite`
+    (stable, free tier), `openai/gpt-oss-120b` on Groq (strict JSON schema
+    support, `reasoning_effort: low`), `claude-haiku-5-5` for map calls and
+    `claude-opus-5-5` for the report (BYOK only).
+  - **Budgets per provider.** Each provider has a per-call context budget and
+    a per-job content budget. Gemini: 100k / 40k tokens, so 25 pages × 1,500
+    tokens always fit a single call. Groq's free tier allows only a few
+    thousand tokens per minute, so Groq gets one single-pass call with a
+    5k-token budget and shorter page excerpts (per-page cap shrinks to an
+    even share, never below 300 tokens). Map-reduce is used only when a
+    provider's per-call budget is smaller than the selected content.
+  - **Errors.** 429 → skip provider; 401/403 → skip; refusal or safety block
+    → skip; other 4xx → skip; 5xx, 408/409, timeouts, network errors and
+    invalid or truncated answers → 2 retries with backoff, then skip. If a
+    provider fails mid-job, the next one redoes the whole report with its own
+    budget. Error messages carry only status codes, never bodies or keys.
+  - **Site type in the same call.** The model classifies the site
+    (`site_type`) in the report call itself, guided by per-type emphasis
+    rules in the system prompt, instead of a separate classification call
+    (fewer requests against free-tier limits).
+  - **Citations.** Ids are normalized (`s1`, `[S1]` → `S1`), unknown ids
+    dropped, unsupported items removed; `citation_coverage` is the share of
+    items that had a valid source before cleanup. Below 80%, one repair call;
+    the better of the two drafts is kept; a failed repair keeps the first.
+  - **Job behaviour.** The report stage stops 2 s before the job budget so a
+    slow model never costs the KB; no provider, an exhausted chain, a timeout
+    or a crash in the report stage all end `completed_partial` with a warning.
+    The BYOK key lives only on the job until the report stage starts, then is
+    dropped; `ByokKey.__repr__` hides it.
+  - **Prompts** live in `app/summarize/prompts/*.md` with `PROMPT_VERSION`
+    recorded in every report. Source text is wrapped in `<source id=…>` tags
+    and declared as data, not instructions.
+  - Tests never read real keys: an autouse fixture blanks
+    `WC_LLM__GEMINI_API_KEY` / `WC_LLM__GROQ_API_KEY`.
+- Verified in the first real eval (P5.31): Gemini `responseJsonSchema` and
+  Groq strict `json_schema` work. Groq's free tier allows 8,000 tokens per
+  minute and one report call uses about 8,000 (estimates run ~15% low), so
+  Groq's budget is 4k tokens and it serves at most about one report a
+  minute. Gemini often answers 503 "high demand", so retries wait 3 s and 6 s,
+  and a second free Gemini model (`gemini-3.1-flash-lite`, its own quota and
+  capacity) follows the first in the chain: BYOK → Gemini → Gemini fallback
+  → Groq. The Claude `anthropic-version` (`2026-10-21`, from the current
+  docs) is not yet tested with a real key; a wrong value makes Claude fail
+  over to Gemini.
+- Consequences: Reports usually cost one LLM request per job. The app
+  version is now 0.5.0.

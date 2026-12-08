@@ -20,6 +20,7 @@ from app.models import (
 )
 from app.security.ratelimit import client_ip
 from app.security.ssrf import UrlRejectedError, check_url_syntax
+from app.summarize.factory import ByokKey
 
 router = APIRouter()
 
@@ -86,6 +87,8 @@ async def create_job(
         )
 
     job = state.store.create(body, url)
+    if byok and body.generate_report:
+        job.byok = ByokKey((x_llm_provider or "").lower(), x_llm_key or "")
     limiter.hit(client, bucket)
     state.pipeline.start(job)
     response.headers["Location"] = f"/api/jobs/{job.id}"
@@ -105,14 +108,14 @@ async def job_status(job_id: str, request: Request) -> JobStatus:
 
 @router.get("/api/jobs/{job_id}/result", tags=["jobs"], responses=_errors(404, 409))
 async def job_result(job_id: str, request: Request) -> JobResult:
-    """The Developer Knowledge Base (and, from Phase 5, the report) of a finished job."""
+    """The Developer Knowledge Base and the plain-language report of a finished job."""
     job = request.app.state.store.get(job_id)
     if job.state not in FINISHED_STATES:
         raise ApiError(409, "job_not_ready", "This job is still running.")
     if job.kb is None:
         message = job.error.message if job.error else "This job produced no result."
         raise ApiError(409, "job_failed", message)
-    return JobResult(job_id=job.id, state=job.state, kb=job.kb)
+    return JobResult(job_id=job.id, state=job.state, kb=job.kb, report=job.report)
 
 
 @router.get("/api/limits", tags=["system"])

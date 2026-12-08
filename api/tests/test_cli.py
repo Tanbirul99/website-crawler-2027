@@ -146,3 +146,79 @@ def test_format_kb_without_chunks(tmp_path) -> None:
     result.pages = []
     kb = build_kb(result)
     assert "chunks: 0" in cli.format_kb(kb, tmp_path)
+
+
+def test_report_command_prints_the_report(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path
+) -> None:
+    async def fake_crawl(url, config, *, max_pages, max_depth, on_progress):
+        return fake_result()
+
+    monkeypatch.setattr(cli, "crawl", fake_crawl)
+    out_json = tmp_path / "report.json"
+    code = cli.main(
+        [
+            "report",
+            "https://shop.example",
+            "--provider",
+            "fake",
+            "--lang",
+            "bn",
+            "--quiet",
+            "--json",
+            str(out_json),
+        ]
+    )
+    out, err = capsys.readouterr()
+    assert code == 0
+    assert out.startswith("# Example") and "[S1]" in out
+    assert "report: fake/fake-large, single_pass, brief, 1 pages, coverage 100%" in err
+    assert '"language": "bn"' in out_json.read_text(encoding="utf-8")
+
+
+def test_report_command_without_keys_fails_clearly(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    async def fake_crawl(url, config, *, max_pages, max_depth, on_progress):
+        return fake_result()
+
+    monkeypatch.setattr(cli, "crawl", fake_crawl)
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    for provider in ("auto", "claude", "groq"):
+        assert cli.main(["report", "https://shop.example", "--provider", provider]) == 3
+        assert "no provider available" in capsys.readouterr().err
+
+
+async def test_chain_for_choices() -> None:
+    import httpx
+    from pydantic import SecretStr
+
+    from app.config import LLMConfig
+    from app.summarize.providers.base import QuotaError
+
+    config = LLMConfig(gemini_api_key=SecretStr("g"), groq_api_key=SecretStr("q"))
+    async with httpx.AsyncClient() as client:
+        assert [p.name for p in cli.chain_for("groq", config, client)] == ["groq"]
+        gemini = [p.name for p in cli.chain_for("gemini", config, client)]
+        assert gemini == ["gemini", "gemini-fallback"]
+        names = [p.name for p in cli.chain_for("auto", config, client)]
+        assert names == ["gemini", "gemini-fallback", "groq"]
+        with pytest.MonkeyPatch.context() as mp:
+            mp.setenv("ANTHROPIC_API_KEY", "k")
+            assert [p.name for p in cli.chain_for("claude", config, client)] == ["claude"]
+
+    # A chain that fails entirely is reported, not raised.
+    from app.summarize.providers.fake import FakeProvider
+    from tests.test_summarize import make_kb
+
+    failing = FakeProvider(errors=[QuotaError("fake", "HTTP 429")])
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(cli, "chain_for", lambda choice, config, client: [failing])
+        report, status, router = await cli.make_report(
+            make_kb(), "fake", language="en", length_tier="auto"
+        )
+    assert (
+        report is None
+        and "rate limited" in status
+        and router.skipped == {"fake": "rate limited or out of quota"}
+    )

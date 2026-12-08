@@ -7,10 +7,10 @@
 
 | Field | Value |
 |---|---|
-| Current phase | **P4: Job API and pipeline** (code complete on `phase-4-jobs`; PR + tag `v0.4.0` left) |
+| Current phase | **P5: AI report engine** (complete; PR open) |
 | Also open | Deployment (P1.20-P1.22) moved to Phase 7 as P7.00 (ADR-014) |
-| Next phase | P5: AI report engine |
-| Overall | 3 / 7 phases done (P1 without deployment, P2, P3) |
+| Next phase | P6: Web experience |
+| Overall | 5 / 7 phases done (P1, P4, P5 without deployment; P2, P3) |
 | Last updated | 2026-12-08 |
 | Live web URL | not deployed yet |
 | Live API URL | not deployed yet |
@@ -23,8 +23,8 @@
 | P1 Foundation and walking skeleton | Done | v0.1.0 | Deployment items P1.20-P1.22 deferred to P7 (ADR-014) |
 | P2 Crawler engine | Done | v0.2.0 | PR #1 merged |
 | P3 Extraction and Developer KB | Done | v0.3.0 | PR #2 merged |
-| P4 Job API and pipeline | In progress | | P4.01-P4.21 done; P4.22 deferred to P7; P4.23 left |
-| P5 AI report engine | Not started | | |
+| P4 Job API and pipeline | Done | v0.4.0 | PR #3 merged; P4.22 deferred to P7 |
+| P5 AI report engine | Done | v0.5.0 | PR #4; P5.33 deferred to P7 |
 | P6 Web experience | Not started | | |
 | P7 Hardening, deployment and launch | Not started | | |
 
@@ -32,10 +32,9 @@ Status values: Not started · In progress · Blocked · Done
 
 ## Next step
 
-1. **Finish Phase 4:** push `phase-4-jobs`, open the PR, green CI, merge, tag
-   `v0.4.0` (P4.23).
-2. **Then Phase 5** (AI report engine), when the user agrees. Before it, the
-   user needs free Gemini and Groq API keys (see Pending work).
+Finish Phase 5 on branch `phase-5-report`:
+Phase 6 (web experience), once the user agrees. Phase 5 is merged and
+tagged `v0.5.0`; the user approved the Bangla reports on 2026-12-08.
 
 ## Deployment notes (for P7.00)
 
@@ -90,6 +89,32 @@ None.
 
 ## Session log
 
+### 2026-12-08: Phase 5 real-key eval
+- Gemini and Groq work live. Eval (`docs/evals/2026-12-08-auto-{en,bn}.md`):
+  brac.net and plausible.io in English and Bangla, all schema-valid, 100%
+  citation coverage, sensible site types; LLM time 10-30 s.
+- Fixes from the eval: Gemini 503 "high demand" → longer retry backoff and a
+  second free Gemini model in the chain; Groq budget 4k tokens (8k TPM free
+  tier); tests now clear the cached settings so they never use real keys
+  from `api/.env`. ADR-017 updated.
+
+### 2026-12-08: Phase 5 report engine (code)
+- Checked the current Gemini, Groq and Claude API docs, then built
+  `api/app/summarize/`: provider protocol and errors, Gemini/Groq/Claude over
+  plain httpx with strict JSON schemas, `FakeProvider`, router (skip on
+  429/auth/refusal, 2 retries on transient errors), budget (section-aware
+  trimming, priority selection, adaptive per-page cap), single-pass and
+  batched map-reduce, prompts with `PROMPT_VERSION` and Bangla rules,
+  citation validation with one repair, length tiers, `not_found`, reading
+  time, Markdown rendering.
+- Pipeline `summarizing` stage writes the report; BYOK key dropped after
+  use; no provider / exhausted chain / timeout / crash → `completed_partial`
+  with the KB intact. `JobResult.report` is now the `Report` model.
+- CLI `report <url> [--lang] [--provider] [--length] [--json]`;
+  `scripts/eval_report.py` (manual). ADR-017. Version 0.5.0.
+- 630 tests pass, 98% coverage, ruff clean. No real LLM was called: no keys
+  are configured yet.
+
 ### 2026-12-08: Phase 4 job API
 - Done: P4.01-P4.21 on `phase-4-jobs`. New: `jobs/store.py` (in-memory,
   TTL 60 min, 50-job cap, 2 concurrent), `jobs/pipeline.py` (states, stage
@@ -103,6 +128,7 @@ None.
 - Local end-to-end run with uvicorn: fastapi.tiangolo.com job finished in
   8 s (15 pages, 567 chunks); metadata IP rejected with `400 blocked_url`.
 - P4.22 (Render deployment) deferred to Phase 7 (ADR-014).
+- Later the same day: PR #3 merged after green CI; tag `v0.4.0` pushed.
 
 ### 2026-12-08: Phase 3 extraction and Developer KB
 - Done: P3.01-P3.22 on `phase-3-extraction`. New `app/extract/`:

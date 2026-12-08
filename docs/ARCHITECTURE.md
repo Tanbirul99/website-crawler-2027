@@ -290,6 +290,10 @@ under 80% coverage gets one repair attempt.
 **Language.** `en` or `bn`. The report schema is the same; only text fields
 change language. Section titles are localized in the frontend.
 
+Implemented details (REST calls without SDKs, per-provider budgets, error
+handling, site type in the report call, citation repair, `sources` list and
+`meta.model` in the report): ADR-017. Code: `api/app/summarize/`.
+
 ### 4.4 Report schema (public contract)
 
 ```
@@ -306,7 +310,8 @@ Report
 ├── trust_signals: [Claim]     # clients, awards, years, reviews mentioned
 ├── faq: [{question, answer: Claim}]
 ├── not_found: [str]           # what we looked for but could not find
-└── meta: {pages_used, provider, strategy, citation_coverage,
+├── sources: [{id, page_id, url, title}]   # resolves S1..Sn for the UI
+└── meta: {pages_used, provider, model, strategy, citation_coverage,
            reading_minutes, generated_at, prompt_version}
 
 Claim = {text: str, sources: [source_id]}

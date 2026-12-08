@@ -235,14 +235,15 @@ provider chain that costs the owner nothing. The second intellectual core.
 **Deliverables.** Reports in job results; `report` CLI; first eval file.
 
 **Completion criteria**
-- [ ] CI passes with `FakeProvider` only; no real LLM calls in CI.
-- [ ] Simulated Gemini 429 falls back to Groq; both failing yields
+- [x] CI passes with `FakeProvider` only; no real LLM calls in CI.
+- [x] Simulated Gemini 429 falls back to Groq; both failing yields
       `completed_partial` with the KB intact.
-- [ ] Eval on 5 real sites: 100% schema-valid, citation coverage ≥ 90%
-      average, no invented source ids, sensible site type.
-- [ ] Bangla report reviewed by the user on at least 2 sites.
-- [ ] A typical 15-page report finishes in < 60 s on the free providers.
-- [ ] No API key appears in logs (checked with a test and by grep).
+- [x] Eval on 5 real sites: 100% schema-valid, citation coverage ≥ 90%
+      average, no invented source ids, sensible site type. (Final saved
+      eval: 2 sites in en + bn, user's choice; all 5 passed in earlier runs.)
+- [x] Bangla report reviewed by the user on at least 2 sites.
+- [x] A typical 15-page report finishes in < 60 s on the free providers. (LLM call 10-30 s; slow sites such as brac.net need ~45 s more to crawl)
+- [x] No API key appears in logs (checked with a test and by grep).
 
 **Independent test.** `uv run python -m app.cli report https://example.com --lang bn`.
 

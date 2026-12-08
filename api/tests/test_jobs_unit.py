@@ -14,7 +14,7 @@ from app.config import CrawlConfig, ExtractConfig, JobsConfig, Settings
 from app.crawler.models import CrawlProgress
 from app.jobs import pipeline as pipeline_module
 from app.jobs.pipeline import Pipeline
-from app.jobs.store import ApiError, JobStore
+from app.jobs.store import ApiError, Job, JobStore
 from app.logs import JsonFormatter, RedactFilter, configure_logging, redact
 from app.models import JobRequest
 from app.security.ratelimit import RateLimiter, client_ip
@@ -246,3 +246,35 @@ def test_export_openapi_write_and_check(tmp_path, capsys: pytest.CaptureFixture[
 
 def test_committed_openapi_is_current() -> None:
     assert cli.OPENAPI_PATH.read_text(encoding="utf-8") == cli.openapi_text()
+
+
+# --- report stage --------------------------------------------------------------------
+
+
+async def summarize_with(monkeypatch: pytest.MonkeyPatch, writer, budget_s: float = 30.0) -> Job:
+    from app.summarize.providers.fake import FakeProvider
+    from tests.test_summarize import make_kb
+
+    monkeypatch.setattr(pipeline_module, "write_report", writer)
+    job = JobStore(JobsConfig()).create(REQUEST, "https://shop.example/")
+    job.kb = make_kb()
+    pipe = Pipeline(settings(), providers=lambda config, client, byok: [FakeProvider()])
+    async with asyncio.timeout(budget_s) as budget:
+        job.warnings.append(str(await pipe._summarize(job, budget)))
+    return job
+
+
+async def test_slow_report_leaves_the_kb_deliverable(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def slow(*args, **kwargs):
+        await asyncio.sleep(10)
+
+    job = await summarize_with(monkeypatch, slow, budget_s=pipeline_module.REPORT_RESERVE_S + 0.05)
+    assert job.warnings == [pipeline_module.REPORT_TIMEOUT] and job.report is None
+
+
+async def test_report_crash_is_contained(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def broken(*args, **kwargs):
+        raise RuntimeError("bug")
+
+    job = await summarize_with(monkeypatch, broken)
+    assert job.warnings == [pipeline_module.REPORT_FAILED]
