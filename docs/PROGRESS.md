@@ -13,13 +13,13 @@
 | Last updated | 2026-12-08 |
 | Live web URL | not deployed yet |
 | Live API URL | not deployed yet |
-| GitHub repo | not created yet |
+| GitHub repo | https://github.com/Tanbirul99/website-crawler-2027 (public) |
 
 ## Phase tracker
 
 | Phase | Status | Tag | Notes |
 |---|---|---|---|
-| P1 Foundation and walking skeleton | In progress | | P1.01-P1.17 done; P1.18-P1.24 need the user's accounts |
+| P1 Foundation and walking skeleton | In progress | | P1.01-P1.18 done; P1.19-P1.24 left |
 | P2 Crawler engine | Not started | | |
 | P3 Extraction and Developer KB | Not started | | |
 | P4 Job API and pipeline | Not started | | |
@@ -31,13 +31,12 @@ Status values: Not started · In progress · Blocked · Done
 
 ## Next step
 
-Finish Phase 1 (P1.18-P1.24).
+Finish Phase 1 (P1.19-P1.24).
 
 1. **First commits: done.** Planning docs and the Phase 1 skeleton are
    committed on `main` (no phase branch was used for this first phase).
-2. **GitHub (user):** create an empty public repo `website-crawler-2027`
-   (no README/license/gitignore), share the URL. Claude adds the remote and
-   pushes both branches, then the user opens the PR (gh CLI is not installed).
+2. **GitHub: done.** Public repo `Tanbirul99/website-crawler-2027`, `main`
+   pushed and tracking `origin/main`. Check that the first CI run is green.
 3. **Render (user, free plan):** New → Web Service → the repo.
    Root directory `api`; runtime Python; build command
    `pip install uv && uv sync --locked --no-dev`; start command

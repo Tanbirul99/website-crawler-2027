@@ -34,7 +34,7 @@ Legend: `[ ]` todo · `[x]` done · `[~]` deferred
 - [x] P1.15 `web/.env.example` with `NEXT_PUBLIC_API_URL`
 - [x] P1.16 GitHub Actions CI: `api` job (sync, ruff, pytest)
 - [x] P1.17 GitHub Actions CI: `web` job (ci, lint, typecheck, test, build)
-- [ ] P1.18 Public GitHub repo created and pushed
+- [x] P1.18 Public GitHub repo created and pushed
 - [ ] P1.19 `main` protected, CI required
 - [ ] P1.20 Render free web service deployed from `api/`
 - [ ] P1.21 Vercel project deployed from `web/`
