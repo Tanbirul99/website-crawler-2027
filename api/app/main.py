@@ -16,7 +16,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app import __version__
 from app.api.routes import router
 from app.config import Settings, get_settings
-from app.jobs.pipeline import Pipeline
+from app.jobs.pipeline import Pipeline, ProviderFactory
 from app.jobs.store import ApiError, JobStore
 from app.logs import configure_logging
 from app.security.ratelimit import RateLimiter
@@ -32,7 +32,10 @@ def _error(status: int, code: str, message: str, headers: dict[str, str] | None 
 
 
 def create_app(
-    settings: Settings | None = None, *, resolver: Resolver = system_resolver
+    settings: Settings | None = None,
+    *,
+    resolver: Resolver = system_resolver,
+    providers: ProviderFactory | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
     configure_logging()
@@ -56,7 +59,11 @@ def create_app(
     app.state.limiter = RateLimiter(
         {"server_key": settings.jobs.daily_jobs_server_key, "byok": settings.jobs.daily_jobs_byok}
     )
-    app.state.pipeline = Pipeline(settings, resolver=resolver)
+    app.state.pipeline = (
+        Pipeline(settings, resolver=resolver)
+        if providers is None
+        else Pipeline(settings, resolver=resolver, providers=providers)
+    )
 
     app.add_middleware(
         CORSMiddleware,

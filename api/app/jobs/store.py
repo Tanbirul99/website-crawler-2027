@@ -23,8 +23,10 @@ from app.models import (
     JobRequest,
     JobState,
     JobStatus,
+    Report,
     StageTiming,
 )
+from app.summarize.factory import ByokKey
 
 EXPIRED_IDS_KEPT = 1000
 
@@ -61,6 +63,9 @@ class Job:
     warnings: list[str] = field(default_factory=list)
     error: ErrorDetail | None = None
     kb: DeveloperKB | None = None
+    report: Report | None = None
+    # The visitor's own LLM key: kept only until the report stage ends, never logged.
+    byok: ByokKey | None = field(default=None, repr=False)
     task: Any = None  # the asyncio.Task running the pipeline
 
     @property

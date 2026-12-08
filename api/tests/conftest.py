@@ -62,3 +62,10 @@ def config() -> CrawlConfig:
 @pytest.fixture
 def resolver():
     return make_resolver()
+
+
+@pytest.fixture(autouse=True)
+def no_real_llm_keys(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Tests never see real LLM keys, even if api/.env has them (CI calls no real LLM)."""
+    monkeypatch.setenv("WC_LLM__GEMINI_API_KEY", "")
+    monkeypatch.setenv("WC_LLM__GROQ_API_KEY", "")

@@ -9,6 +9,8 @@ from fastapi.testclient import TestClient
 
 from app.config import CrawlConfig, ExtractConfig, JobsConfig, Settings
 from app.main import create_app
+from app.summarize.providers.base import QuotaError
+from app.summarize.providers.fake import FakeProvider
 from tests.conftest import make_resolver
 from tests.test_engine import SITE, mount_minisite
 
@@ -20,10 +22,12 @@ FAST_CRAWL = CrawlConfig(
 )
 
 
-def make_client(resolver=None, **jobs) -> TestClient:
+def make_client(resolver=None, providers=None, **jobs) -> TestClient:
     settings = Settings(crawl=FAST_CRAWL, jobs=JobsConfig(**jobs))
     app = create_app(
-        settings, resolver=resolver or make_resolver({"www.shop.example": ["10.0.0.1"]})
+        settings,
+        resolver=resolver or make_resolver({"www.shop.example": ["10.0.0.1"]}),
+        providers=providers,
     )
     return TestClient(app)
 
@@ -78,16 +82,69 @@ def test_job_runs_to_completed_and_returns_the_kb() -> None:
     assert len(kb["pages"]) == 10 and kb["chunks"] and kb["llms_txt"].startswith("# ")
 
 
-def test_report_request_ends_as_completed_partial_for_now() -> None:
+def test_without_llm_keys_a_report_request_ends_completed_partial() -> None:
     with respx.mock(assert_all_called=False) as router, make_client() as client:
         mount_minisite(router)
         job_id = client.post("/api/jobs", json={"url": "shop.example"}).json()["job_id"]
         status = wait_until_finished(client, job_id)
-        assert client.get(f"/api/jobs/{job_id}/result").status_code == 200
+        result = client.get(f"/api/jobs/{job_id}/result")
+    assert result.status_code == 200 and result.json()["report"] is None
     assert status["state"] == "completed_partial"
     assert status["url"] == f"{SITE}/"  # scheme added, URL normalized
-    assert any("report is not available" in w for w in status["warnings"])
+    assert any("no AI provider is configured" in w for w in status["warnings"])
     assert status["timings"][-1]["stage"] == "summarizing"
+
+
+def fake_chain(record: dict):
+    def factory(config, client, byok):
+        record["byok"] = byok
+        chain = [FakeProvider("gemini", errors=[QuotaError("gemini", "HTTP 429")])]
+        return [*chain, FakeProvider("groq")]
+
+    return factory
+
+
+def test_job_with_report_completes_and_falls_back_to_the_next_provider() -> None:
+    record: dict = {}
+    with (
+        respx.mock(assert_all_called=False) as router,
+        make_client(providers=fake_chain(record)) as client,
+    ):
+        mount_minisite(router)
+        job_id = client.post("/api/jobs", json={"url": "shop.example", "language": "bn"}).json()[
+            "job_id"
+        ]
+        status = wait_until_finished(client, job_id)
+        report = client.get(f"/api/jobs/{job_id}/result").json()["report"]
+    assert status["state"] == "completed", status
+    assert any("gemini was rate limited" in w for w in status["warnings"])
+    assert record["byok"] is None
+    assert report["language"] == "bn" and report["meta"]["provider"] == "groq"
+    assert report["sources"][0]["id"] == "S1" and report["meta"]["pages_used"] == 10
+    assert "উদাহরণ" in report["overview"][0]["text"]
+
+
+def test_byok_key_reaches_the_provider_factory_and_never_the_logs(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    record: dict = {}
+    secret = "sk-ant-api03-SECRETSECRETSECRET"  # noqa: S105 - fake key
+    with (
+        respx.mock(assert_all_called=False) as router,
+        make_client(providers=fake_chain(record)) as client,
+    ):
+        mount_minisite(router)
+        job_id = client.post(
+            "/api/jobs",
+            json={"url": "shop.example"},
+            headers={"X-LLM-Provider": "Claude", "X-LLM-Key": secret},
+        ).json()["job_id"]
+        wait_until_finished(client, job_id)
+        job = client.app.state.store.get(job_id)
+    assert record["byok"].provider == "claude" and record["byok"].key == secret
+    assert job.byok is None  # wiped after use
+    assert secret not in repr(record["byok"])
+    assert secret not in capsys.readouterr().out
 
 
 @pytest.mark.parametrize(

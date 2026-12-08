@@ -62,6 +62,89 @@ class DeveloperKB(BaseModel):
     sitemap_tree: dict[str, Any]
 
 
+# --- Plain-language report (Phase 5, ARCHITECTURE §4.4) ----------------------------
+
+SiteType = Literal[
+    "saas",
+    "ecommerce",
+    "blog_media",
+    "docs",
+    "portfolio_personal",
+    "organization_ngo",
+    "education",
+    "local_business",
+    "other",
+]
+LengthTier = Literal["brief", "standard", "extended"]
+SOURCES_DESCRIPTION = "Source ids of the pages that support this, e.g. ['S1', 'S3']."
+
+
+class Claim(BaseModel):
+    text: str = Field(description="One clear, plain-language statement.")
+    sources: list[str] = Field(description=SOURCES_DESCRIPTION)
+
+
+class Item(BaseModel):
+    name: str = Field(description="Name of the product, service, program or content.")
+    description: str = Field(description="What it is, in one or two plain sentences.")
+    sources: list[str] = Field(description=SOURCES_DESCRIPTION)
+
+
+class FaqEntry(BaseModel):
+    question: str = Field(description="A question an ordinary visitor would ask.")
+    answer: Claim
+
+
+class ReportBody(BaseModel):
+    """The part of the report the language model writes."""
+
+    site_name: str
+    site_type: SiteType
+    one_liner: str = Field(description="One sentence: what this website is.")
+    overview: list[Claim] = Field(description="What it is and who runs it.")
+    offerings: list[Item] = Field(description="Products, services, programs or content.")
+    audience: list[Claim] = Field(description="Who it is for.")
+    how_it_works: list[Claim] = Field(description="How it works or how to get started.")
+    pricing: list[Claim] = Field(description="Prices and plans; empty if not on the pages.")
+    contact_and_location: list[Claim] = Field(description="Contact details, address, hours.")
+    key_facts: list[Claim] = Field(description="Other important facts.")
+    trust_signals: list[Claim] = Field(
+        description="Clients, partners, awards, years active, reviews mentioned on the pages."
+    )
+    faq: list[FaqEntry]
+    not_found: list[str] = Field(
+        description="Things a visitor would want to know that the pages do not say."
+    )
+
+
+class ReportMeta(BaseModel):
+    pages_used: int
+    provider: str = Field(examples=["gemini"])
+    model: str = Field(examples=["gemini-3.5-flash-lite"])
+    strategy: Literal["single_pass", "map_reduce"]
+    citation_coverage: float = Field(
+        description="Share of items that cited at least one valid source before cleanup."
+    )
+    reading_minutes: int
+    generated_at: datetime
+    prompt_version: str
+
+
+class ReportSource(BaseModel):
+    id: str = Field(examples=["S1"])
+    page_id: str
+    url: str
+    title: str
+
+
+class Report(ReportBody):
+    site_url: str
+    language: Literal["en", "bn"]
+    length_tier: LengthTier
+    sources: list[ReportSource] = Field(description="The pages behind the source ids.")
+    meta: ReportMeta
+
+
 # --- Job API (Phase 4) ------------------------------------------------------------
 
 JobState = Literal[
@@ -136,7 +219,9 @@ class JobResult(BaseModel):
     job_id: str
     state: JobState
     kb: DeveloperKB
-    report: None = Field(default=None, description="The plain-language report (Phase 5).")
+    report: Report | None = Field(
+        default=None, description="The plain-language report; null if it could not be written."
+    )
 
 
 class QuotaBucket(BaseModel):

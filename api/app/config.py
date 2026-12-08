@@ -8,7 +8,7 @@ Nested values use a double underscore, e.g. ``WC_CRAWL__MAX_PAGES_LIMIT=20``.
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app import __version__
@@ -105,6 +105,65 @@ class JobsConfig(BaseModel):
     trust_forwarded_for: bool = False
 
 
+class LLMConfig(BaseModel):
+    """Report engine (ARCHITECTURE §4.3, ADR-005/006/017).
+
+    Server keys come from the environment only, e.g. ``WC_LLM__GEMINI_API_KEY``.
+    Token budgets are estimates (characters / 4).
+    """
+
+    gemini_api_key: SecretStr | None = None
+    groq_api_key: SecretStr | None = None
+
+    @field_validator("gemini_api_key", "groq_api_key", mode="before")
+    @classmethod
+    def _blank_is_missing(cls, value: object) -> object:
+        return None if isinstance(value, str) and not value.strip() else value
+
+    gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta"
+    gemini_model: str = "gemini-3.5-flash-lite"
+    gemini_context_tokens: int = 100_000
+    gemini_job_tokens: int = 40_000
+    gemini_max_output_tokens: int = 16_000
+
+    groq_base_url: str = "https://api.groq.com/openai/v1"
+    groq_model: str = "openai/gpt-oss-120b"
+    # The free tier allows only a few thousand tokens per minute, so Groq gets
+    # one small single-pass call with shorter page excerpts.
+    groq_context_tokens: int = 5_000
+    groq_job_tokens: int = 5_000
+    groq_max_output_tokens: int = 6_000
+    groq_reasoning_effort: str | None = "low"
+
+    claude_base_url: str = "https://api.anthropic.com/v1"
+    claude_api_version: str = "2026-10-21"
+    claude_map_model: str = "claude-haiku-5-5"
+    claude_reduce_model: str = "claude-opus-5-5"
+    claude_context_tokens: int = 150_000
+    claude_job_tokens: int = 40_000
+    claude_max_output_tokens: int = 16_000
+
+    timeout_s: float = 60.0
+    temperature: float = 0.2
+    # Transient errors (5xx, timeouts, invalid output) are retried this often per provider.
+    retries: int = 2
+    backoff_s: float = 1.5
+    map_concurrency: int = 2
+
+    # Budget and strategy.
+    page_cap_tokens: int = 1_500
+    page_min_tokens: int = 300
+    prompt_overhead_tokens: int = 1_500
+    batch_min_pages: int = 3
+    batch_max_pages: int = 5
+
+    # Auto length tier from the words of the pages used.
+    brief_max_words: int = 2_500
+    standard_max_words: int = 9_000
+    min_citation_coverage: float = 0.8
+    reading_wpm: int = 200
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="WC_",
@@ -127,6 +186,7 @@ class Settings(BaseSettings):
     crawl: CrawlConfig = CrawlConfig()
     chunk: ChunkConfig = ChunkConfig()
     jobs: JobsConfig = JobsConfig()
+    llm: LLMConfig = LLMConfig()
 
 
 @lru_cache

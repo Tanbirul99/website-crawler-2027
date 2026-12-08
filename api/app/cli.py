@@ -8,15 +8,24 @@ uv run python -m app.cli export-openapi [--check]
 import argparse
 import asyncio
 import json
+import os
 import sys
+import time
 from collections import Counter
 from pathlib import Path
 
-from app.config import CrawlConfig, get_settings
+import httpx
+
+from app.config import CrawlConfig, LLMConfig, get_settings
 from app.crawler.engine import CrawlError, crawl
 from app.crawler.models import CrawlProgress, CrawlResult
 from app.extract.kb import build_kb, kb_files
-from app.models import DeveloperKB
+from app.models import DeveloperKB, Report
+from app.summarize.factory import ByokKey, build_providers
+from app.summarize.providers.base import LLMProvider
+from app.summarize.providers.fake import FakeProvider
+from app.summarize.report import render_markdown, write_report
+from app.summarize.router import ChainExhaustedError, ProviderRouter
 
 OPENAPI_PATH = Path(__file__).resolve().parents[2] / "web" / "lib" / "openapi.json"
 KB_TOP_FILES = ("llms.txt", "llms-full.txt", "chunks.jsonl", "manifest.json", "sitemap-tree.json")
@@ -143,6 +152,70 @@ async def _run_kb(args: argparse.Namespace) -> int:
     return 0
 
 
+PROVIDER_CHOICES = ("auto", "fake", "gemini", "groq", "claude")
+
+
+def chain_for(choice: str, config: LLMConfig, client: httpx.AsyncClient) -> list[LLMProvider]:
+    """auto: the server chain from env keys; one name: only that provider.
+
+    Claude is BYOK only, so the CLI reads its key from ANTHROPIC_API_KEY.
+    """
+    if choice == "fake":
+        return [FakeProvider()]
+    if choice == "claude":
+        key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+        byok_only = config.model_copy(update={"gemini_api_key": None, "groq_api_key": None})
+        return build_providers(byok_only, client, ByokKey("claude", key)) if key else []
+    chain = build_providers(config, client)
+    return chain if choice == "auto" else [p for p in chain if p.name == choice]
+
+
+async def make_report(
+    kb: DeveloperKB, choice: str, *, language: str, length_tier: str
+) -> tuple[Report | None, str, ProviderRouter]:
+    """Write the report for a KB; returns (report or None, a status line, the router)."""
+    config = get_settings().llm
+    async with httpx.AsyncClient() as client:
+        chain = chain_for(choice, config, client)
+        router = ProviderRouter(chain, retries=config.retries, backoff_s=config.backoff_s)
+        if not chain:
+            return None, f"no provider available for '{choice}' (set its API key)", router
+        started = time.perf_counter()
+        try:
+            report = await write_report(
+                kb, router, config, language=language, length_tier=length_tier
+            )
+        except ChainExhaustedError as exc:
+            return None, str(exc), router
+    elapsed = time.perf_counter() - started
+    meta = report.meta
+    status = (
+        f"report: {meta.provider}/{meta.model}, {meta.strategy}, {report.length_tier}, "
+        f"{meta.pages_used} pages, coverage {meta.citation_coverage:.0%}, {elapsed:.1f} s"
+    )
+    return report, status, router
+
+
+async def _run_report(args: argparse.Namespace) -> int:
+    result = await _crawl_or_report(args, _crawl_config(args))
+    if result is None:
+        return 2
+    kb = build_kb(result, get_settings().chunk)
+    report, status, router = await make_report(
+        kb, args.provider, language=args.lang, length_tier=args.length
+    )
+    for name, reason in router.skipped.items():
+        print(f"skipped {name}: {reason}", file=sys.stderr)
+    if report is None:
+        print(f"error: {status}", file=sys.stderr)
+        return 3
+    if args.json:
+        Path(args.json).write_text(report.model_dump_json(indent=2), encoding="utf-8")
+    print(render_markdown(report))
+    print(status, file=sys.stderr)
+    return 0
+
+
 def openapi_text() -> str:
     from app.main import create_app
 
@@ -191,6 +264,26 @@ def build_parser() -> argparse.ArgumentParser:
     kb_cmd.add_argument("--quiet", action="store_true", help="Print only the summary.")
     kb_cmd.add_argument("--no-jina", action="store_true", help="Never call Jina Reader.")
 
+    report_cmd = commands.add_parser(
+        "report", help="Crawl a website and print its plain-language report (calls an LLM)."
+    )
+    report_cmd.add_argument("url")
+    report_cmd.add_argument("--lang", choices=("en", "bn"), default="en")
+    report_cmd.add_argument(
+        "--provider",
+        choices=PROVIDER_CHOICES,
+        default="auto",
+        help="auto = Gemini then Groq from the WC_LLM__* keys; claude reads ANTHROPIC_API_KEY.",
+    )
+    report_cmd.add_argument(
+        "--length", choices=("auto", "brief", "standard", "extended"), default="auto"
+    )
+    report_cmd.add_argument("--json", help="Also save the report as JSON to this file.")
+    report_cmd.add_argument("--max-pages", type=int, default=None)
+    report_cmd.add_argument("--max-depth", type=int, default=None)
+    report_cmd.add_argument("--quiet", action="store_true", help="Do not print progress.")
+    report_cmd.add_argument("--no-jina", action="store_true", help="Never call Jina Reader.")
+
     openapi_cmd = commands.add_parser(
         "export-openapi", help="Write the API's OpenAPI schema to web/lib/openapi.json."
     )
@@ -212,6 +305,8 @@ def main(argv: list[str] | None = None) -> int:
         return asyncio.run(_run_crawl(args))
     if args.command == "kb":
         return asyncio.run(_run_kb(args))
+    if args.command == "report":
+        return asyncio.run(_run_report(args))
     if args.command == "export-openapi":
         return _run_export_openapi(args)
     return 1  # pragma: no cover - argparse enforces the choices
