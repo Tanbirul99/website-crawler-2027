@@ -201,3 +201,34 @@ dependency, a service, or changing anything in `ARCHITECTURE.md`.
   before then: strict memory limits (25 pages, 2 MB per page, 2 concurrent
   jobs), the `/health` warm-up, and configuration only through env vars.
   Optional: one trial deploy after Phase 4, when the job API exists.
+
+## ADR-015: Extraction repairs, JS-shell handling and chunk bounds
+
+- Date: 2026-12-08
+- Status: Accepted
+- Context: Phase 3 tests on fixtures and three real sites (fastapi.tiangolo.com,
+  python.org, brac.net) showed trafilatura gaps: it drops one-word table
+  cells such as "Email" (share-button filter), it drops hero/widget headings
+  on landing and listing pages, and some sites repeat one `og:title` or meta
+  description on every page.
+- Decision:
+  - Empty table cells are refilled from the matching HTML table.
+  - When trafilatura keeps fewer than half of the h1-h3 headings of the
+    content region (`<main>` if the page has exactly one, else `<body>`), a
+    small structural converter (headings, paragraphs, lists, code, tables,
+    links) is used instead; method `fallback`.
+  - Page title comes from `<title>` first, then `og:title`, then `<h1>`. The
+    KB strips a site-name suffix shared by most titles; a meta description
+    repeated on several pages is used only for the first one.
+  - A JS-shell page is accepted only if Jina Reader returns its content;
+    otherwise it is skipped as `no_content` with a warning (no "enable
+    JavaScript" text in the KB). Links in the Jina Markdown are followed.
+  - Chunks stay within 100-700 estimated tokens; the only exception is the
+    single chunk of a page shorter than 100 tokens.
+  - Golden tests ignore blank lines inside code blocks: trafilatura keeps them
+    only some of the time.
+- Consequences: More pages use the fallback on listing-heavy sites
+  (python.org 7/15, brac.net 10/15). Fallback output keeps links but may
+  include carousel or widget text. Never compare selectolax nodes with `==`
+  (it serializes both nodes; on a 1.7 MB page this took minutes); compare
+  `mem_id`.

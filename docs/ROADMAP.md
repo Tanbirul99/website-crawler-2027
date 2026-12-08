@@ -143,13 +143,13 @@ the first of the two products.
 KB folder.
 
 **Completion criteria**
-- [ ] Golden tests pass for at least 5 fixture pages (blog, docs, landing,
+- [x] Golden tests pass for at least 5 fixture pages (blog, docs, landing,
       pricing table, SPA shell).
-- [ ] JS-shell fixture triggers the Jina path (mocked); normal pages never do.
-- [ ] Every chunk is within 100-700 estimated tokens and has `url` and
+- [x] JS-shell fixture triggers the Jina path (mocked); normal pages never do.
+- [x] Every chunk is within 100-700 estimated tokens and has `url` and
       `heading_path`.
-- [ ] `llms.txt` lists every accepted page exactly once with a description.
-- [ ] Manual `kb` run on 3 real sites; output reviewed and looks clean
+- [x] `llms.txt` lists every accepted page exactly once with a description.
+- [x] Manual `kb` run on 3 real sites; output reviewed and looks clean
       (note any extraction problems in PROGRESS.md).
 
 **Independent test.** `uv run python -m app.cli kb https://example.com --out out/`.
