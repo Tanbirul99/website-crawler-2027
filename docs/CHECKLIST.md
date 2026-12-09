@@ -36,9 +36,9 @@ Legend: `[ ]` todo · `[x]` done · `[~]` deferred
 - [x] P1.17 GitHub Actions CI: `web` job (ci, lint, typecheck, test, build)
 - [x] P1.18 Public GitHub repo created and pushed
 - [x] P1.19 `main` protected, CI required
-- [~] P1.20 Render free web service deployed from `api/` (deferred to Phase 7, ADR-014)
-- [~] P1.21 Vercel project deployed from `web/` (deferred to Phase 7, ADR-014)
-- [~] P1.22 Live page shows "API online"; URLs recorded in PROGRESS.md (deferred to Phase 7, ADR-014)
+- [x] P1.20 Render free web service deployed from `api/` (done in Phase 7)
+- [x] P1.21 Vercel project deployed from `web/` (done in Phase 7)
+- [x] P1.22 Live page shows "API online"; URLs recorded in PROGRESS.md (done in Phase 7)
 - [x] P1.23 Secret scan of history clean
 - [x] P1.24 PR merged, tag `v0.1.0`
 
@@ -125,7 +125,7 @@ Legend: `[ ]` todo · `[x]` done · `[~]` deferred
 - [x] P4.19 Contract tests for all endpoints and error codes
 - [x] P4.20 Rate-limit, TTL and concurrency tests
 - [x] P4.21 Full pipeline test on mocked mini-site
-- [~] P4.22 Deployed to Render; real 15-page job verified via Swagger (deferred to Phase 7, ADR-014; verified locally)
+- [x] P4.22 Deployed to Render; real 15-page job verified via Swagger (done in Phase 7)
 - [x] P4.23 PR merged, tag `v0.4.0`
 
 ## P5 AI report engine
@@ -161,7 +161,7 @@ Legend: `[ ]` todo · `[x]` done · `[~]` deferred
 - [x] P5.30 Test: keys never appear in logs
 - [x] P5.31 Eval on real sites saved to `docs/evals/<date>.md`, criteria met (2 sites en + bn by the user's choice; 3 more seen in earlier runs)
 - [x] P5.32 Bangla reports reviewed by the user (2 sites)
-- [~] P5.33 Deployed; Render env has Gemini + Groq keys (deferred to Phase 7, ADR-014)
+- [x] P5.33 Deployed; Render env has Gemini + Groq keys (done in Phase 7)
 - [x] P5.34 PR merged, tag `v0.5.0`
 
 ## P6 Web experience
@@ -193,21 +193,21 @@ Legend: `[ ]` todo · `[x]` done · `[~]` deferred
 - [x] P6.26 Component tests for job states
 - [~] P6.27 Lighthouse targets met (see ROADMAP P6) (deferred to the final QA pass before deployment)
 - [~] P6.28 Manual QA Chrome + Firefox (incl. PDF print) (deferred to the final QA pass; full flow checked once in the built-in browser)
-- [~] P6.29 Vercel preview deployed against Render API (deferred to Phase 7, ADR-014)
+- [x] P6.29 Vercel preview deployed against Render API (done in Phase 7)
 - [x] P6.30 PR merged, tag `v0.6.0`
 
 ## P7 Hardening, deployment and launch
-- [ ] P7.00 First deployment: Render API + Vercel web (moved from P1.20-P1.22)
+- [x] P7.00 First deployment: Render API + Vercel web (moved from P1.20-P1.22) (API https://website-crawler-2027-api.onrender.com, web https://website-crawler-2027.vercel.app)
 - [x] P7.01 `render.yaml` blueprint
-- [ ] P7.02 Production env vars on Render and Vercel
+- [x] P7.02 Production env vars on Render and Vercel
 - [x] P7.03 User-Agent includes the public repo URL
-- [ ] P7.04 Live SSRF suite against deployed API
-- [ ] P7.05 CORS locked to production + preview origins
+- [x] P7.04 Live SSRF suite against deployed API (9 blocked inputs + DNS-to-loopback nip.io, 2026-12-09)
+- [x] P7.05 CORS locked to production + preview origins (production origin + localhost; previews not allowed on purpose)
 - [ ] P7.06 Live rate-limit verification
 - [x] P7.07 Dependency audit (Python + npm), issues fixed or documented
 - [x] P7.08 Security headers on Vercel (set in next.config.ts; confirm on the live site)
 - [ ] P7.09 Cold-start UX verified live
-- [ ] P7.10 Restart → "job expired" UX verified
+- [x] P7.10 Restart → "job expired" UX verified (unknown job id → error notice; polling now stops on final errors)
 - [ ] P7.11 Quota-exhausted path verified live
 - [x] P7.12 `generate_examples.py`; 4 varied example sites generated and reviewed
 - [ ] P7.13 README: hero screenshot + GIF, live link, badges
@@ -223,7 +223,7 @@ Legend: `[ ]` todo · `[x]` done · `[~]` deferred
 - [ ] P7.23 External tester feedback recorded
 
 ### Final QA list (P7.19)
-- [ ] Q.01 Small static site (≤ 5 pages) → brief report
+- [x] Q.01 Small static site (≤ 5 pages) → brief report (berkshirehathaway.com → brief report, live)
 - [x] Q.02 Medium business site → standard report with pricing/contact (plausible.io: pricing found)
 - [x] Q.03 Docs site → site type `docs`, good KB chunks (fastapi.tiangolo.com)
 - [x] Q.04 JS-heavy SPA → Jina fallback used, warning shown (excalidraw.com via Jina)

@@ -9,7 +9,7 @@
 ![Next.js 16](https://img.shields.io/badge/next.js-16-black)
 ![running cost: $0](https://img.shields.io/badge/running%20cost-%240-brightgreen)
 
-**Live demo:** _coming with the first deployment_ · **API docs:** `/docs` on the API
+**Live demo:** [website-crawler-2027.vercel.app](https://website-crawler-2027.vercel.app) · **API docs:** [Swagger UI](https://website-crawler-2027-api.onrender.com/docs) (the free API sleeps when idle; the first request can take about a minute)
 
 Give it a URL and you get two things:
 

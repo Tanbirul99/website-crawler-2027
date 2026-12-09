@@ -23,8 +23,12 @@ export function useJob(id: string) {
   return useQuery({
     queryKey: ["job", id],
     queryFn: () => getJob(id),
-    refetchInterval: (query) =>
-      query.state.data && FINISHED_STATES.has(query.state.data.state) ? false : POLL_MS,
+    // Stop polling once the job is finished or the API gave a final error (e.g. job expired).
+    refetchInterval: (query) => {
+      if (query.state.status === "error") return false;
+      const data = query.state.data;
+      return data && FINISHED_STATES.has(data.state) ? false : POLL_MS;
+    },
     retry: retryUnlessFinal,
   });
 }
