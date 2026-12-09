@@ -16,14 +16,18 @@ export function SiteHeader() {
   return (
     <header className="border-b print:hidden">
       <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-4">
-        <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
+        <Link
+          href="/"
+          className="flex items-center gap-2 font-semibold tracking-tight whitespace-nowrap"
+        >
           <span
             aria-hidden="true"
             className="bg-primary text-primary-foreground grid size-7 place-items-center rounded-md text-xs font-bold"
           >
             WC
           </span>
-          Website Crawler <span className="text-muted-foreground font-normal">2027</span>
+          Website Crawler{" "}
+          <span className="text-muted-foreground hidden font-normal sm:inline">2027</span>
         </Link>
         <nav className="flex items-center gap-1 text-sm">
           <Link href="/#examples" className="text-muted-foreground hover:text-foreground px-2 py-1">

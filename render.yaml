@@ -1,0 +1,30 @@
+# Render Blueprint for the API (free plan). Docs: https://render.com/docs/blueprint-spec
+# Secrets marked `sync: false` are entered once in the Render dashboard.
+services:
+  - type: web
+    runtime: python
+    name: website-crawler-2027-api
+    plan: free
+    rootDir: api
+    buildCommand: pip install uv && uv sync --locked --no-dev
+    startCommand: .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.18
+      - key: WC_ENVIRONMENT
+        value: production
+      # Render's proxy sets X-Forwarded-For; verify the client address comes first (ADR-016).
+      - key: WC_JOBS__TRUST_FORWARDED_FOR
+        value: "true"
+      # JSON list with the Vercel production domain, e.g. ["https://website-crawler-2027.vercel.app"]
+      - key: WC_CORS_ORIGINS
+        sync: false
+      # Optional: Vercel preview deployments, e.g. https://website-crawler-2027-.*\.vercel\.app
+      - key: WC_CORS_ORIGIN_REGEX
+        sync: false
+      - key: WC_LLM__GEMINI_API_KEY
+        sync: false
+      - key: WC_LLM__GROQ_API_KEY
+        sync: false
