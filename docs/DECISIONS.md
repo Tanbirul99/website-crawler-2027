@@ -356,3 +356,22 @@ dependency, a service, or changing anything in `ARCHITECTURE.md`.
     before Groq was tried.
 - Consequences: The FastAPI example JSON is ~2.4 MB (page text appears in
   pages, llms-full.txt and chunks); acceptable because it loads on demand.
+
+## ADR-019: Client IP from the right of X-Forwarded-For
+
+- **Date:** 2026-12-09
+- **Status:** Accepted
+- **Context:** Live testing showed that a request with a forged
+  `X-Forwarded-For: 203.0.113.77` got its own fresh daily quota: the API took
+  the first (leftmost) entry, which the client controls, and Render appends
+  the real address after it. Anyone could have used up the shared free LLM
+  quota. Render does not document its forwarding chain.
+- **Decision:** Read the client from the right: the `forwarded_hops`-th entry
+  from the end (`WC_JOBS__FORWARDED_HOPS`, default 1), only when
+  `trust_forwarded_for` is on. Fewer entries than hops means the proxy was
+  bypassed, so the socket peer is used. The value was confirmed on Render
+  with requests from two different networks.
+- **Consequences:** Forged entries are ignored. If Render ever adds another
+  proxy layer, the setting must be raised, or all visitors would share one
+  quota (safe for cost, bad for visitors).
+

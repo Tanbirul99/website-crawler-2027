@@ -106,7 +106,9 @@ None.
 - Fixed: job page kept polling after a final error (e.g. expired job).
 - Lighthouse mobile (landing): accessibility/best practices/SEO 100,
   performance 48-80 between runs (LCP 3.1-5.5 s, TBT 460 ms). Stopped
-  preloading the Bangla and mono fonts; re-measure after redeploy.
+  preloading the Bangla and mono fonts. After the redeploy: landing
+  performance 93-95 (LCP 1.9 s, TBT 250-300 ms), accessibility 100; the
+  example page scores 76-83 (it loads a 400 KB result JSON).
 
 ### 2026-12-09: Phase 7 pre-deploy work
 - `render.yaml` blueprint (free plan, uv build, health check, secrets via

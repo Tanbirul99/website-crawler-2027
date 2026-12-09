@@ -231,13 +231,10 @@ def test_forwarded_for_is_used_only_when_trusted() -> None:
         resolver=never_resolves(), max_concurrent=10, trust_forwarded_for=True
     ) as client:
         for _ in range(5):
-            client.post("/api/jobs", json=url, headers={"X-Forwarded-For": "203.0.113.7, 10.0.0.1"})
-        assert (
-            client.post(
-                "/api/jobs", json=url, headers={"X-Forwarded-For": "203.0.113.7"}
-            ).status_code
-            == 429
-        )
+            client.post("/api/jobs", json=url, headers={"X-Forwarded-For": "203.0.113.7"})
+        # A forged entry on the left does not give the same client a fresh quota.
+        forged = {"X-Forwarded-For": "198.51.100.99, 203.0.113.7"}
+        assert client.post("/api/jobs", json=url, headers=forged).status_code == 429
         assert (
             client.post(
                 "/api/jobs", json=url, headers={"X-Forwarded-For": "203.0.113.8"}

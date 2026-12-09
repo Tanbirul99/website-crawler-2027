@@ -177,9 +177,15 @@ def make_request(
 
 
 def test_client_ip() -> None:
-    forwarded = {"X-Forwarded-For": "203.0.113.7, 10.0.0.1"}
+    # A client sent "198.51.100.1"; the proxy appended the real address.
+    forwarded = {"X-Forwarded-For": "198.51.100.1, 203.0.113.7"}
     assert client_ip(make_request(forwarded), trust_forwarded_for=True) == "203.0.113.7"
     assert client_ip(make_request(forwarded), trust_forwarded_for=False) == "9.9.9.9"
+    # Two proxies: the client address is the second entry from the right.
+    two = {"X-Forwarded-For": "198.51.100.1, 203.0.113.7, 10.0.0.1"}
+    assert client_ip(make_request(two), True, hops=2) == "203.0.113.7"
+    # Fewer entries than proxies: the request bypassed them, use the peer.
+    assert client_ip(make_request({"X-Forwarded-For": "203.0.113.7"}), True, hops=2) == "9.9.9.9"
     assert client_ip(make_request({"X-Forwarded-For": "garbage"}), True) == "9.9.9.9"
     assert client_ip(make_request({}, client=None), True) == "unknown"
 
