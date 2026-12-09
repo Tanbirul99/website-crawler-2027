@@ -97,6 +97,17 @@ None.
 
 ## Session log
 
+### 2026-12-09: First deployment and live checks
+- Live: web https://website-crawler-2027.vercel.app, API
+  https://website-crawler-2027-api.onrender.com (Render blueprint, free plan).
+- Live checks passed: health, security headers, CORS (Vercel origin only),
+  SSRF suite incl. DNS-to-loopback, full job with a brief report in ~20 s,
+  per-IP limit counters behind Render's proxy.
+- Fixed: job page kept polling after a final error (e.g. expired job).
+- Lighthouse mobile (landing): accessibility/best practices/SEO 100,
+  performance 48-80 between runs (LCP 3.1-5.5 s, TBT 460 ms). Stopped
+  preloading the Bangla and mono fonts; re-measure after redeploy.
+
 ### 2026-12-09: Phase 7 pre-deploy work
 - `render.yaml` blueprint (free plan, uv build, health check, secrets via
   dashboard); security headers in `next.config.ts`; pip-audit and npm audit:
