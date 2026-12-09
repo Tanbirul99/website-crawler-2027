@@ -17,6 +17,7 @@ from app.summarize.factory import ByokKey, build_providers
 from app.summarize.providers.base import (
     AuthError,
     BadOutputError,
+    OverloadedError,
     QuotaError,
     RefusalError,
     RequestRejectedError,
@@ -215,8 +216,12 @@ async def test_router_skips_providers_and_reports_exhaustion() -> None:
         await router().run(lambda provider, call: None)
 
 
-async def test_auth_and_refusal_errors_are_not_retried() -> None:
-    for error in (AuthError("a", "HTTP 401"), RefusalError("a", "declined to answer")):
+async def test_auth_refusal_and_overload_errors_are_not_retried() -> None:
+    for error in (
+        AuthError("a", "HTTP 401"),
+        RefusalError("a", "declined to answer"),
+        OverloadedError("a", "HTTP 503"),
+    ):
         fake = FakeProvider("a", errors=[error])
         backup = FakeProvider("b")
         report = await write_report(make_kb(), router(fake, backup), CONFIG)
@@ -379,7 +384,9 @@ async def test_gemini_bad_answers(answer: dict, error: type) -> None:
         (401, AuthError),
         (403, AuthError),
         (500, TransientError),
-        (529, TransientError),
+        (529, OverloadedError),
+        (503, OverloadedError),
+        (502, TransientError),
         (400, RequestRejectedError),
     ],
 )
@@ -396,7 +403,7 @@ async def test_http_errors_are_classified_without_leaking_the_key(status: int, e
 @respx.mock
 async def test_network_failures_are_transient() -> None:
     respx.post(CLAUDE_URL).mock(side_effect=httpx.ConnectTimeout("slow"))
-    with pytest.raises(TransientError, match="timed out"):
+    with pytest.raises(OverloadedError, match="timed out"):
         await call(ClaudeProvider)
     respx.post(CLAUDE_URL).mock(side_effect=httpx.ConnectError("down"))
     with pytest.raises(TransientError, match="network"):
