@@ -7,13 +7,13 @@
 
 | Field | Value |
 |---|---|
-| Current phase | **P7: Hardening, deployment and launch** (pre-deploy work done; deployment needs the user's accounts) |
-| Also open | Deployment (P1.20-P1.22) moved to Phase 7 as P7.00 (ADR-014) |
-| Next phase | P6: Web experience |
-| Overall | 6 / 7 phases done (P1, P4, P5, P6 without deployment; P2, P3) |
-| Last updated | 2026-12-08 |
-| Live web URL | not deployed yet |
-| Live API URL | not deployed yet |
+| Current phase | **Done: v1.0.0 released** (all 7 phases complete) |
+| Also open | Q.09 Claude BYOK test (deferred until the user has a Claude key) |
+| Next phase | None planned; ideas in ROADMAP "After v1.0.0" |
+| Overall | 7 / 7 phases done |
+| Last updated | 2026-12-09 |
+| Live web URL | https://website-crawler-2027.vercel.app |
+| Live API URL | https://website-crawler-2027-api.onrender.com |
 | GitHub repo | https://github.com/Tanbirul99/website-crawler-2027 (public) |
 
 ## Phase tracker
@@ -26,23 +26,15 @@
 | P4 Job API and pipeline | Done | v0.4.0 | PR #3 merged; P4.22 deferred to P7 |
 | P5 AI report engine | Done | v0.5.0 | PR #4; P5.33 deferred to P7 |
 | P6 Web experience | Done | v0.6.0 | PR #5; Lighthouse/QA deferred to the final pass |
-| P7 Hardening, deployment and launch | Released v1.0.0 | 2026-12-09 | Live; user-side checks (P7.20, P7.22, P7.23) and cold start pending |
+| P7 Hardening, deployment and launch | Done (v1.0.0) | 2026-12-09 | Live demo, release, README; Q.09 Claude BYOK deferred (no key) |
 
 Status values: Not started · In progress · Blocked · Done
 
 ## Next step
 
-Finish Phase 5 on branch `phase-5-report`:
-Deploy (P7.00) with the user on branch `phase-7-launch`:
-1. User creates free Render and Vercel accounts (GitHub login).
-2. Render: New → Blueprint → this repo (uses `render.yaml`); enter
-   `WC_LLM__GEMINI_API_KEY`, `WC_LLM__GROQ_API_KEY`, and after Vercel
-   exists `WC_CORS_ORIGINS` (and optionally `WC_CORS_ORIGIN_REGEX`).
-3. Vercel: import repo, root `web`, env `NEXT_PUBLIC_API_URL`.
-4. Then live checks: P7.04-P7.06, P7.09-P7.11, Lighthouse (P6.27), PDF print
-   (Q.11), small static site (Q.01), screenshot/GIF and live link in README
-   (P7.13), repo description/topics (P7.18), $0 dashboards (P7.20),
-   `v1.0.0` release (P7.21), LinkedIn draft (P7.22).
+The project is complete at v1.0.0. Possible follow-ups, only with the
+user's go-ahead: test the Claude BYOK path once a key exists (Q.09), or pick
+an idea from ROADMAP "After v1.0.0".
 
 ## Deployment notes (for P7.00)
 
@@ -110,8 +102,8 @@ None.
 - Cold start after 17 min idle: 27.5 s for the first request, then 0.3 s.
 - The user uploaded the social preview and confirmed Render Free and Vercel
   Hobby ($0). The user chose not to post on LinkedIn.
-- Left: pin the repo on the profile (P7.22) and one external tester's
-  feedback (P7.23).
+- The user pinned the repo; a friend tested the live demo and liked it
+  (P7.22, P7.23). Phase 7 is complete: all 7 phases done.
 
 ### 2026-12-09: First deployment and live checks
 - Live: web https://website-crawler-2027.vercel.app, API

@@ -219,8 +219,8 @@ Legend: `[ ]` todo · `[x]` done · `[~]` deferred
 - [x] P7.19 Final QA list (below) passed (Q.09 deferred: no Claude key)
 - [x] P7.20 Running cost confirmed $0 on all dashboards (the user confirmed Render Free and Vercel Hobby)
 - [x] P7.21 `v1.0.0` tag + GitHub release notes
-- [ ] P7.22 Repo pinned on profile (LinkedIn post dropped: the user decided not to post)
-- [ ] P7.23 External tester feedback recorded
+- [x] P7.22 Repo pinned on profile (LinkedIn post dropped: the user decided not to post)
+- [x] P7.23 External tester feedback recorded (a friend used the live demo: positive, no issues reported)
 
 ### Final QA list (P7.19)
 - [x] Q.01 Small static site (≤ 5 pages) → brief report (berkshirehathaway.com → brief report, live)
