@@ -194,7 +194,7 @@ Legend: `[ ]` todo · `[x]` done · `[~]` deferred
 - [~] P6.27 Lighthouse targets met (see ROADMAP P6) (deferred to the final QA pass before deployment)
 - [~] P6.28 Manual QA Chrome + Firefox (incl. PDF print) (deferred to the final QA pass; full flow checked once in the built-in browser)
 - [~] P6.29 Vercel preview deployed against Render API (deferred to Phase 7, ADR-014)
-- [ ] P6.30 PR merged, tag `v0.6.0`
+- [x] P6.30 PR merged, tag `v0.6.0`
 
 ## P7 Hardening, deployment and launch
 - [ ] P7.00 First deployment: Render API + Vercel web (moved from P1.20-P1.22)

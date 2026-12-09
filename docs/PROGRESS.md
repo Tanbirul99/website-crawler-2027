@@ -7,10 +7,10 @@
 
 | Field | Value |
 |---|---|
-| Current phase | **P6: Web experience** (built; ready for PR) |
+| Current phase | **P7: Hardening, deployment and launch** (not started; waits for the user's go-ahead) |
 | Also open | Deployment (P1.20-P1.22) moved to Phase 7 as P7.00 (ADR-014) |
 | Next phase | P6: Web experience |
-| Overall | 5 / 7 phases done (P1, P4, P5 without deployment; P2, P3) |
+| Overall | 6 / 7 phases done (P1, P4, P5, P6 without deployment; P2, P3) |
 | Last updated | 2026-12-08 |
 | Live web URL | not deployed yet |
 | Live API URL | not deployed yet |
@@ -25,7 +25,7 @@
 | P3 Extraction and Developer KB | Done | v0.3.0 | PR #2 merged |
 | P4 Job API and pipeline | Done | v0.4.0 | PR #3 merged; P4.22 deferred to P7 |
 | P5 AI report engine | Done | v0.5.0 | PR #4; P5.33 deferred to P7 |
-| P6 Web experience | In progress | | UI done; Lighthouse/QA deferred to the final pass |
+| P6 Web experience | Done | v0.6.0 | PR #5; Lighthouse/QA deferred to the final pass |
 | P7 Hardening, deployment and launch | Not started | | |
 
 Status values: Not started · In progress · Blocked · Done
@@ -33,7 +33,8 @@ Status values: Not started · In progress · Blocked · Done
 ## Next step
 
 Finish Phase 5 on branch `phase-5-report`:
-Phase 6 PR, CI, merge, tag `v0.6.0` (when the user agrees), then Phase 7.
+Phase 7 (hardening, final QA, deployment, launch) on branch `phase-7-launch`,
+once the user agrees. Phase 6 is merged and tagged `v0.6.0`.
 Deferred to the final QA pass before deployment (user's choice): Lighthouse
 (P6.27), Chrome/Firefox and print QA (P6.28), 360 px and keyboard checks,
 light-mode review.
