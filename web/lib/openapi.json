@@ -3,7 +3,7 @@
   "info": {
     "title": "Website Crawler 2027 API",
     "description": "Crawl a website and turn it into a developer knowledge base and a plain-language, citation-backed report.",
-    "version": "0.5.0"
+    "version": "0.6.0"
   },
   "paths": {
     "/health": {

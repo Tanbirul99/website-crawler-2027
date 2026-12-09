@@ -5,3 +5,4 @@ next-env.d.ts
 package-lock.json
 components/ui
 lib/openapi.json
+public/examples

@@ -1,40 +1,96 @@
-import { ApiStatus } from "@/components/api-status";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { BookOpenTextIcon, FileTextIcon, GlobeIcon, SparklesIcon } from "lucide-react";
+import Link from "next/link";
 
-const outputs = [
+import { ApiStatus } from "@/components/api-status";
+import { JobForm } from "@/components/job-form";
+import { Badge } from "@/components/ui/badge";
+import { EXAMPLES } from "@/lib/examples";
+
+const STEPS = [
   {
-    title: "Developer Knowledge Base",
-    description:
-      "Clean Markdown for every page, llms.txt, RAG-ready chunks and metadata, in one ZIP.",
+    icon: GlobeIcon,
+    title: "Crawl politely",
+    text: "Reads robots.txt and the sitemap, then visits the most important pages first, slowly.",
   },
   {
-    title: "Plain-language Report",
-    description:
-      "A 1-5 page summary anyone can read, with every claim linked to its source page. English or Bangla.",
+    icon: FileTextIcon,
+    title: "Extract the content",
+    text: "Strips menus, ads and footers, and keeps clean Markdown for every page.",
+  },
+  {
+    icon: BookOpenTextIcon,
+    title: "Build the knowledge base",
+    text: "llms.txt, RAG-ready chunks, metadata and a site tree, downloadable as one ZIP.",
+  },
+  {
+    icon: SparklesIcon,
+    title: "Explain it simply",
+    text: "An AI writes a short report in English or Bangla, citing the page behind every claim.",
   },
 ];
 
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-10 px-6 py-16">
-      <section className="flex flex-col gap-4">
+    <main className="mx-auto flex w-full max-w-5xl flex-col gap-16 px-4 py-12 sm:py-16">
+      <section className="mx-auto flex w-full max-w-2xl flex-col gap-6">
         <ApiStatus />
-        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Website Crawler 2027</h1>
-        <p className="text-muted-foreground text-lg">
-          Turn any website into a developer-ready knowledge base and a plain-language report. Coming
-          soon.
-        </p>
+        <div className="grid gap-3">
+          <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
+            Understand any website in a minute.
+          </h1>
+          <p className="text-muted-foreground text-lg text-pretty">
+            Enter an address. Get a developer-ready knowledge base and a plain-language report that
+            anyone can read, with every claim linked to its source.
+          </p>
+        </div>
+        <JobForm />
       </section>
 
-      <section className="grid gap-4 sm:grid-cols-2">
-        {outputs.map((output) => (
-          <Card key={output.title}>
-            <CardHeader>
-              <CardTitle>{output.title}</CardTitle>
-              <CardDescription>{output.description}</CardDescription>
-            </CardHeader>
-          </Card>
-        ))}
+      <section aria-labelledby="how-heading" className="grid gap-6">
+        <h2 id="how-heading" className="text-2xl font-semibold tracking-tight">
+          How it works
+        </h2>
+        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {STEPS.map((step, index) => (
+            <li key={step.title} className="bg-card grid gap-2 rounded-xl border p-4">
+              <step.icon className="text-primary size-5" aria-hidden="true" />
+              <h3 className="font-medium">
+                {index + 1}. {step.title}
+              </h3>
+              <p className="text-muted-foreground text-sm">{step.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section id="examples" aria-labelledby="examples-heading" className="grid gap-6">
+        <div className="grid gap-1">
+          <h2 id="examples-heading" className="text-2xl font-semibold tracking-tight">
+            Examples
+          </h2>
+          <p className="text-muted-foreground text-sm">
+            Ready-made results. They work even when the server is asleep.
+          </p>
+        </div>
+        <ul className="grid gap-4 sm:grid-cols-2">
+          {EXAMPLES.map((example) => (
+            <li key={example.slug}>
+              <Link
+                href={`/examples/${example.slug}`}
+                className="bg-card hover:border-primary/50 grid gap-2 rounded-xl border p-4 transition-colors"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-medium">{example.title}</span>
+                  <span className="flex gap-1">
+                    <Badge variant="secondary">{example.kind}</Badge>
+                    <Badge variant="outline">{example.language}</Badge>
+                  </span>
+                </div>
+                <span className="text-muted-foreground truncate text-sm">{example.url}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
     </main>
   );
