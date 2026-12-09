@@ -146,7 +146,8 @@ class LLMConfig(BaseModel):
     claude_job_tokens: int = 40_000
     claude_max_output_tokens: int = 16_000
 
-    timeout_s: float = 60.0
+    # A report call takes 10-30 s; a slower one is treated as overloaded (next provider).
+    timeout_s: float = 40.0
     temperature: float = 0.2
     # Transient errors (5xx, timeouts, invalid output) are retried this often per provider.
     retries: int = 2

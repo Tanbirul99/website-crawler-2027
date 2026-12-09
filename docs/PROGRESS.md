@@ -7,7 +7,7 @@
 
 | Field | Value |
 |---|---|
-| Current phase | **P5: AI report engine** (complete; PR open) |
+| Current phase | **P6: Web experience** (built; ready for PR) |
 | Also open | Deployment (P1.20-P1.22) moved to Phase 7 as P7.00 (ADR-014) |
 | Next phase | P6: Web experience |
 | Overall | 5 / 7 phases done (P1, P4, P5 without deployment; P2, P3) |
@@ -25,7 +25,7 @@
 | P3 Extraction and Developer KB | Done | v0.3.0 | PR #2 merged |
 | P4 Job API and pipeline | Done | v0.4.0 | PR #3 merged; P4.22 deferred to P7 |
 | P5 AI report engine | Done | v0.5.0 | PR #4; P5.33 deferred to P7 |
-| P6 Web experience | Not started | | |
+| P6 Web experience | In progress | | UI done; Lighthouse/QA deferred to the final pass |
 | P7 Hardening, deployment and launch | Not started | | |
 
 Status values: Not started · In progress · Blocked · Done
@@ -33,8 +33,10 @@ Status values: Not started · In progress · Blocked · Done
 ## Next step
 
 Finish Phase 5 on branch `phase-5-report`:
-Phase 6 (web experience), once the user agrees. Phase 5 is merged and
-tagged `v0.5.0`; the user approved the Bangla reports on 2026-12-08.
+Phase 6 PR, CI, merge, tag `v0.6.0` (when the user agrees), then Phase 7.
+Deferred to the final QA pass before deployment (user's choice): Lighthouse
+(P6.27), Chrome/Firefox and print QA (P6.28), 360 px and keyboard checks,
+light-mode review.
 
 ## Deployment notes (for P7.00)
 
@@ -88,6 +90,25 @@ tagged `v0.5.0`; the user approved the Bangla reports on 2026-12-08.
 None.
 
 ## Session log
+
+### 2026-12-09: Phase 6 web app
+- Built the UI: typed API client (`lib/api-types.ts` from OpenAPI), error
+  states for every code, Query hooks with polling; landing (form, advanced
+  options, BYOK dialog, How it works, examples); job page (stepper, progress,
+  warnings, retry); report view (sections, citation tooltips, site-type
+  badge, meta, not-found, print CSS, Bangla labels and font); KB view (file
+  list, Markdown viewer without raw HTML, copy, chunk inspector, ZIP and JSON
+  downloads); partial view; `/examples/[slug]` with two real examples
+  (FastAPI en, BRAC bn) from `api/scripts/make_example.py`; dark mode.
+- Browser test with the local API: plausible.io ended `completed_partial`
+  (Gemini 503s used up the budget; UI handled it), simonwillison.net produced
+  a full report. Fix: overloaded/timed-out providers are skipped at once
+  (ADR-018). 18 web tests, 633 API tests pass; lint, typecheck, build pass.
+
+### 2026-12-08: Phase 5 closed, Phase 6 started
+- Phase 5 merged (PR #4), tagged `v0.5.0`. Phase 6 branch `phase-6-web`
+  created; web dependencies and shadcn components added. The user paused
+  here to continue in a fresh session.
 
 ### 2026-12-08: Phase 5 real-key eval
 - Gemini and Groq work live. Eval (`docs/evals/2026-12-08-auto-{en,bn}.md`):

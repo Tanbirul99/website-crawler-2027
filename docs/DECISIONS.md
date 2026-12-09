@@ -327,3 +327,32 @@ dependency, a service, or changing anything in `ARCHITECTURE.md`.
   over to Gemini.
 - Consequences: Reports usually cost one LLM request per job. The app
   version is now 0.5.0.
+
+## ADR-018: Web app details (Phase 6)
+- Date: 2026-12-09
+- Status: Accepted
+- Context: Phase 6 builds the UI for both outputs with minimal dependencies.
+- Decision:
+  - Dependencies: `@tanstack/react-query` (polling), `react-markdown` +
+    `remark-gfm` (page Markdown with tables; raw HTML is never rendered),
+    `jszip` (ZIP in the browser, ADR-007), `openapi-typescript` (dev,
+    ADR-008: `npm run gen:api` writes `lib/api-types.ts`). shadcn components
+    on Base UI (tabs, dialog, input, label, tooltip, ...). Fonts via
+    `next/font`: Geist plus Noto Sans Bengali for Bangla reports. No
+    typography plugin: a small `.markdown` stylesheet instead.
+  - The ZIP mirrors the API's `kb_files()` (same paths and front matter), so
+    the API sends JSON only.
+  - Examples are static `public/examples/<slug>.json` files in the JobResult
+    shape, made by `api/scripts/make_example.py` (real LLM call, manual) and
+    loaded in the browser so the HTML stays small. Phase 7 refreshes them.
+  - BYOK keys live in `sessionStorage` only and are sent as headers only
+    when a report is requested.
+  - Next.js 16 with `cacheComponents`: route params are read inside
+    `<Suspense>`; examples use `generateStaticParams`.
+  - Report engine tweak found in the browser test: HTTP 503/529 ("high
+    demand") and timed-out calls now skip to the next provider at once
+    (`OverloadedError`) instead of retrying the same model; the call timeout
+    is 40 s. Before, two slow 503s plus a 60 s timeout used up the job budget
+    before Groq was tried.
+- Consequences: The FastAPI example JSON is ~2.4 MB (page text appears in
+  pages, llms-full.txt and chunks); acceptable because it loads on demand.

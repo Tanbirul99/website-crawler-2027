@@ -9,6 +9,7 @@ from pydantic import BaseModel, ValidationError
 from app.summarize.providers.base import (
     AuthError,
     BadOutputError,
+    OverloadedError,
     ProviderError,
     QuotaError,
     RequestRejectedError,
@@ -52,6 +53,8 @@ def error_for_status(provider: str, response: httpx.Response) -> ProviderError:
         return QuotaError(provider, detail)
     if status in (401, 403):
         return AuthError(provider, detail)
+    if status in (503, 529):
+        return OverloadedError(provider, detail)
     if status in (408, 409, 425) or status >= 500:
         return TransientError(provider, detail)
     return RequestRejectedError(provider, detail)
@@ -69,7 +72,7 @@ async def post_json(
     try:
         response = await client.post(url, headers=headers, json=body, timeout=timeout_s)
     except httpx.TimeoutException as exc:
-        raise TransientError(provider, "timed out") from exc
+        raise OverloadedError(provider, "timed out") from exc
     except httpx.TransportError as exc:
         raise TransientError(provider, "network error") from exc
     if response.status_code != 200:

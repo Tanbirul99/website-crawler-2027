@@ -7,7 +7,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
+  --font-sans: var(--font-sans), var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -55,7 +55,7 @@
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
+  --primary: oklch(0.47 0.16 262);
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
@@ -90,8 +90,8 @@
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
+  --primary: oklch(0.74 0.13 262);
+  --primary-foreground: oklch(0.17 0.03 262);
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
@@ -127,4 +127,86 @@
   html {
     @apply font-sans;
   }
+}
+
+@layer base {
+  :focus-visible {
+    @apply outline-ring outline-2 outline-offset-2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Save as PDF: only the report, on white paper. */
+@media print {
+  :root,
+  .dark {
+    --background: #fff;
+    --foreground: #111;
+    --muted-foreground: #444;
+    --border: #ddd;
+    --card: #fff;
+  }
+  body {
+    font-size: 11pt;
+  }
+  .report-section,
+  .report-item {
+    break-inside: avoid;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
+/* Rendered page Markdown (no typography plugin needed). */
+.markdown {
+  @apply grid gap-3 text-sm leading-relaxed break-words;
+}
+.markdown h1 {
+  @apply text-xl font-semibold;
+}
+.markdown h2 {
+  @apply mt-2 text-lg font-semibold;
+}
+.markdown h3,
+.markdown h4 {
+  @apply font-semibold;
+}
+.markdown ul {
+  @apply list-disc pl-5;
+}
+.markdown ol {
+  @apply list-decimal pl-5;
+}
+.markdown a {
+  @apply text-primary underline underline-offset-2;
+}
+.markdown code {
+  @apply bg-muted rounded px-1 font-mono text-xs;
+}
+.markdown pre {
+  @apply bg-muted overflow-x-auto rounded-lg p-3;
+}
+.markdown pre code {
+  @apply bg-transparent p-0;
+}
+.markdown blockquote {
+  @apply text-muted-foreground border-l-2 pl-3;
+}
+.markdown table {
+  @apply block overflow-x-auto text-xs;
+}
+.markdown th,
+.markdown td {
+  @apply border px-2 py-1 text-left;
 }

@@ -162,38 +162,38 @@ Legend: `[ ]` todo · `[x]` done · `[~]` deferred
 - [x] P5.31 Eval on real sites saved to `docs/evals/<date>.md`, criteria met (2 sites en + bn by the user's choice; 3 more seen in earlier runs)
 - [x] P5.32 Bangla reports reviewed by the user (2 sites)
 - [~] P5.33 Deployed; Render env has Gemini + Groq keys (deferred to Phase 7, ADR-014)
-- [ ] P5.34 PR merged, tag `v0.5.0`
+- [x] P5.34 PR merged, tag `v0.5.0`
 
 ## P6 Web experience
-- [ ] P6.01 Design tokens, typography, dark mode
-- [ ] P6.02 Layout shell, header, footer (GitHub link)
-- [ ] P6.03 `api-types.ts` generated via openapi-typescript
-- [ ] P6.04 Typed API client + error mapping
-- [ ] P6.05 TanStack Query hooks (`useCreateJob`, `useJob`, `useResult`)
-- [ ] P6.06 Landing: hero + URL input with validation
-- [ ] P6.07 Landing: advanced options (pages, depth, language, length)
-- [ ] P6.08 Landing: "How it works" section
-- [ ] P6.09 Landing: warm-up ping + "waking server" state
-- [ ] P6.10 BYOK dialog (`sessionStorage`, privacy note, headers sent)
-- [ ] P6.11 Job page: stage stepper, counters, current URL
-- [ ] P6.12 Job page: warnings + every error-code state + retry
-- [ ] P6.13 Report view: all schema sections
-- [ ] P6.14 Report view: citation superscripts + hover cards
-- [ ] P6.15 Report view: site-type badge, reading time, meta panel, not-found box
-- [ ] P6.16 Report view: print stylesheet (Save as PDF)
-- [ ] P6.17 KB view: file tree
-- [ ] P6.18 KB view: Markdown viewer (no raw HTML) + copy buttons
-- [ ] P6.19 KB view: `llms.txt` preview + chunk inspector
-- [ ] P6.20 KB view: ZIP (JSZip) + JSON download
-- [ ] P6.21 `completed_partial` view
-- [ ] P6.22 Examples route + gallery (placeholder data)
-- [ ] P6.23 Responsive 360 px → desktop
-- [ ] P6.24 Accessibility: keyboard, focus, ARIA, reduced motion
-- [ ] P6.25 Vitest: API client, citation renderer, ZIP builder, URL validation
-- [ ] P6.26 Component tests for job states
-- [ ] P6.27 Lighthouse targets met (see ROADMAP P6)
-- [ ] P6.28 Manual QA Chrome + Firefox (incl. PDF print)
-- [ ] P6.29 Vercel preview deployed against Render API
+- [x] P6.01 Design tokens, typography, dark mode
+- [x] P6.02 Layout shell, header, footer (GitHub link)
+- [x] P6.03 `api-types.ts` generated via openapi-typescript
+- [x] P6.04 Typed API client + error mapping
+- [x] P6.05 TanStack Query hooks (`useCreateJob`, `useJob`, `useResult`)
+- [x] P6.06 Landing: hero + URL input with validation
+- [x] P6.07 Landing: advanced options (pages, depth, language, length)
+- [x] P6.08 Landing: "How it works" section
+- [x] P6.09 Landing: warm-up ping + "waking server" state
+- [x] P6.10 BYOK dialog (`sessionStorage`, privacy note, headers sent)
+- [x] P6.11 Job page: stage stepper, counters, current URL
+- [x] P6.12 Job page: warnings + every error-code state + retry
+- [x] P6.13 Report view: all schema sections
+- [x] P6.14 Report view: citation superscripts + hover cards
+- [x] P6.15 Report view: site-type badge, reading time, meta panel, not-found box
+- [x] P6.16 Report view: print stylesheet (Save as PDF)
+- [x] P6.17 KB view: file tree
+- [x] P6.18 KB view: Markdown viewer (no raw HTML) + copy buttons
+- [x] P6.19 KB view: `llms.txt` preview + chunk inspector
+- [x] P6.20 KB view: ZIP (JSZip) + JSON download
+- [x] P6.21 `completed_partial` view
+- [x] P6.22 Examples route + gallery (placeholder data)
+- [x] P6.23 Responsive 360 px → desktop
+- [x] P6.24 Accessibility: keyboard, focus, ARIA, reduced motion
+- [x] P6.25 Vitest: API client, citation renderer, ZIP builder, URL validation
+- [x] P6.26 Component tests for job states
+- [~] P6.27 Lighthouse targets met (see ROADMAP P6) (deferred to the final QA pass before deployment)
+- [~] P6.28 Manual QA Chrome + Firefox (incl. PDF print) (deferred to the final QA pass; full flow checked once in the built-in browser)
+- [~] P6.29 Vercel preview deployed against Render API (deferred to Phase 7, ADR-014)
 - [ ] P6.30 PR merged, tag `v0.6.0`
 
 ## P7 Hardening, deployment and launch

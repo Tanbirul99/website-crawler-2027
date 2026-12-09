@@ -60,8 +60,17 @@ class RefusalError(ProviderError):
     reason = "declined to answer"
 
 
+class OverloadedError(ProviderError):
+    """503/529 "high demand" or a timed-out call: move on to the next provider at once.
+
+    Retrying the same overloaded model wastes the job's time budget.
+    """
+
+    reason = "overloaded"
+
+
 class TransientError(ProviderError):
-    """5xx, overload, timeout or network error."""
+    """Other 5xx, 408/409 or a network error: worth a retry."""
 
     retry = True
     reason = "temporarily unavailable"
