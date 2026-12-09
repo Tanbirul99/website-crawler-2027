@@ -369,8 +369,10 @@ dependency, a service, or changing anything in `ARCHITECTURE.md`.
 - **Decision:** Read the client from the right: the `forwarded_hops`-th entry
   from the end (`WC_JOBS__FORWARDED_HOPS`, default 1), only when
   `trust_forwarded_for` is on. Fewer entries than hops means the proxy was
-  bypassed, so the socket peer is used. The value was confirmed on Render
-  with requests from two different networks.
+  bypassed, so the socket peer is used. Measured on Render: with hops 1,
+  requests from two networks (this machine and Jina Reader's servers)
+  shared one counter, so the last entry is a Render proxy; `render.yaml`
+  sets hops to 2.
 - **Consequences:** Forged entries are ignored. If Render ever adds another
   proxy layer, the setting must be raised, or all visitors would share one
   quota (safe for cost, bad for visitors).
