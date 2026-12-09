@@ -369,10 +369,14 @@ dependency, a service, or changing anything in `ARCHITECTURE.md`.
 - **Decision:** Read the client from the right: the `forwarded_hops`-th entry
   from the end (`WC_JOBS__FORWARDED_HOPS`, default 1), only when
   `trust_forwarded_for` is on. Fewer entries than hops means the proxy was
-  bypassed, so the socket peer is used. Measured on Render: with hops 1,
-  requests from two networks (this machine and Jina Reader's servers)
-  shared one counter, so the last entry is a Render proxy; `render.yaml`
-  sets hops to 2.
+  bypassed, so the socket peer is used. Measured on Render with a temporary
+  probe endpoint (removed again): the header reads
+  `<client>, <Cloudflare edge>, <Render load balancer>`, both proxy entries
+  vary per request, and forged entries stay on the left. `render.yaml` sets
+  hops to 3. Cloudflare's `True-Client-IP` also carries the client and cannot
+  be forged, but it is not documented by Render, so it is not used.
+  The socket peer reported by uvicorn is not safe either (it trusts the
+  leftmost entry because Render sets `FORWARDED_ALLOW_IPS=*`).
 - **Consequences:** Forged entries are ignored. If Render ever adds another
   proxy layer, the setting must be raised, or all visitors would share one
   quota (safe for cost, bad for visitors).

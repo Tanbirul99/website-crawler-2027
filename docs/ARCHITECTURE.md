@@ -240,21 +240,27 @@ so the server stores no files.
 ```python
 class LLMProvider(Protocol):
     name: str
-    context_tokens: int           # usable input budget for this model
+    context_tokens: int           # usable input budget per call
+    job_tokens: int               # input budget for the whole job
+    def model_for(self, step: str) -> str: ...   # "map" / "reduce" / "single"
     async def generate_json(self, system: str, user: str,
-                            schema: type[BaseModel]) -> BaseModel: ...
+                            schema: type[BaseModel], step: str) -> BaseModel: ...
 ```
 
-Implementations: `GeminiProvider` (default, server key), `GroqProvider`
-(fallback, server key), `ClaudeProvider` (BYOK only; map model
+Implementations: `GeminiProvider` (default, server key; used twice, with
+`gemini-3.5-flash-lite` and the fallback `gemini-3.1-flash-lite`),
+`GroqProvider` (`openai/gpt-oss-120b`, last fallback, server key), `ClaudeProvider` (BYOK only; map model
 `claude-haiku-5-5`, reduce model `claude-opus-5-5`; handles
 `stop_reason == "refusal"`), `FakeProvider` (deterministic, tests and CI).
 Model IDs are config values, not hard-coded.
 
 **Router.** Ordered chain per job: BYOK provider (if a key was supplied) →
-Gemini → Groq. A provider is skipped for the rest of the job after a
-quota/rate-limit (429) or auth error; transient 5xx errors get 2 retries with
-backoff. If the chain is exhausted, the job ends `completed_partial`.
+Gemini → Gemini fallback model → Groq. A provider is skipped for the rest of
+the job after a quota/rate-limit (429), auth or rejected-request error, a
+refusal, or an overload (503/529 or a 40 s call timeout, skipped at once).
+Other transient errors and unparsable output get 2 retries with a 3 s
+backoff. If the chain is exhausted, the job ends `completed_partial` with
+the knowledge base intact (ADR-017, ADR-018).
 
 **Source ids.** Every accepted page gets an id `S1..Sn` in priority order.
 All prompts reference pages by id only.

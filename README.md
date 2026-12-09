@@ -11,6 +11,8 @@
 
 **Live demo:** [website-crawler-2027.vercel.app](https://website-crawler-2027.vercel.app) · **API docs:** [Swagger UI](https://website-crawler-2027-api.onrender.com/docs) (the free API sleeps when idle; the first request can take about a minute)
 
+![A plain-language report with citations, generated from plausible.io](docs/assets/report.png)
+
 Give it a URL and you get two things:
 
 1. **Developer Knowledge Base**: clean Markdown for every page, `llms.txt`
@@ -37,6 +39,18 @@ Give it a URL and you get two things:
   checks, rate limits per IP, keys never logged.
 - **Polished web app**: live progress, citation hover cards, Save as PDF,
   file browser for the KB, ZIP download built in the browser, dark mode.
+
+## Screenshots
+
+| Start a crawl | Report in Bangla |
+|---|---|
+| ![Landing page with the address field](docs/assets/landing.png) | ![The BRAC report written in Bangla](docs/assets/report-bn.png) |
+
+Browse the saved examples without waiting:
+[FastAPI docs](https://website-crawler-2027.vercel.app/examples/fastapi),
+[BRAC (Bangla)](https://website-crawler-2027.vercel.app/examples/brac),
+[Plausible](https://website-crawler-2027.vercel.app/examples/plausible),
+[Simon Willison's blog](https://website-crawler-2027.vercel.app/examples/simonwillison).
 
 ## Architecture
 
