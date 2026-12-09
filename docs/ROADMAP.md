@@ -285,13 +285,13 @@ a pleasure to use, and that still impresses when the API is asleep.
 Vercel preview.
 
 **Completion criteria**
-- [ ] Full flow works locally: URL → progress → report + KB → ZIP + PDF.
-- [ ] Every API error code has a designed UI state.
+- [x] Full flow works locally: URL → progress → report + KB → ZIP + PDF.
+- [x] Every API error code has a designed UI state.
 - [ ] Lighthouse (mobile) on landing: Performance ≥ 90, Accessibility ≥ 95,
       Best Practices ≥ 95, SEO ≥ 90.
 - [ ] Works at 360 px width and in dark mode; keyboard-only flow possible.
 - [ ] Manual QA in Chrome and Firefox: print-to-PDF of a report looks clean.
-- [ ] `npm run lint`, `typecheck`, `test`, `build` pass in CI.
+- [x] `npm run lint`, `typecheck`, `test`, `build` pass in CI.
 
 **Independent test.** `npm run dev` with the local API; walk the full flow.
 

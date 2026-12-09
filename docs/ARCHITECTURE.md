@@ -402,6 +402,8 @@ pings `/health` on landing to wake the API early.
   `web/lib/api-types.ts` from it. CI fails if the committed schema is stale
   (ADR-008).
 
+Implemented details (dependencies, ZIP format, examples, fonts): ADR-018.
+
 ## 9. Testing strategy
 
 | Layer | Tooling | What |
