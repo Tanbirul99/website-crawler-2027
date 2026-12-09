@@ -142,3 +142,13 @@ async def limits(request: Request) -> LimitsResponse:
         max_concurrent_jobs=settings.jobs.max_concurrent,
         job_ttl_minutes=settings.jobs.ttl_minutes,
     )
+
+
+# TEMPORARY (remove after measuring Render's proxy chain, ADR-019): shows the caller
+# only the forwarding headers of their own request.
+@router.get("/api/_probe/forwarded", include_in_schema=False)
+async def probe_forwarded(request: Request) -> dict[str, str | None]:
+    names = ["x-forwarded-for", "cf-connecting-ip", "true-client-ip", "x-real-ip", "forwarded"]
+    out: dict[str, str | None] = {n: request.headers.get(n) for n in names}
+    out["peer"] = request.client.host if request.client else None
+    return out
