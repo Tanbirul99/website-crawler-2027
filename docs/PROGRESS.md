@@ -107,8 +107,11 @@ None.
   `completed_partial` with the KB and a warning; PDF print is clean.
 - README demo GIF and screenshots, social preview image, repo description,
   homepage and topics; ARCHITECTURE synced; version 1.0.0.
-- Left for the user: social preview upload, $0 dashboard check, pin repo,
-  LinkedIn post, external tester. Cold start is measured after idle.
+- Cold start after 17 min idle: 27.5 s for the first request, then 0.3 s.
+- The user uploaded the social preview and confirmed Render Free and Vercel
+  Hobby ($0). The user chose not to post on LinkedIn.
+- Left: pin the repo on the profile (P7.22) and one external tester's
+  feedback (P7.23).
 
 ### 2026-12-09: First deployment and live checks
 - Live: web https://website-crawler-2027.vercel.app, API

@@ -206,7 +206,7 @@ Legend: `[ ]` todo · `[x]` done · `[~]` deferred
 - [x] P7.06 Live rate-limit verification (forged X-Forwarded-For bypass found and fixed; two networks get separate quotas, ADR-019)
 - [x] P7.07 Dependency audit (Python + npm), issues fixed or documented
 - [x] P7.08 Security headers on Vercel (set in next.config.ts; confirm on the live site)
-- [ ] P7.09 Cold-start UX verified live
+- [x] P7.09 Cold-start UX verified live (after 17 min idle: first /health 27.5 s, then 0.3 s; the landing page retries for ~5 min showing "Waking up the server")
 - [x] P7.10 Restart → "job expired" UX verified (unknown job id → error notice; polling now stops on final errors)
 - [x] P7.11 Quota-exhausted path verified live (live: Gemini overloaded + Groq out of quota → completed_partial with KB and a warning)
 - [x] P7.12 `generate_examples.py`; 4 varied example sites generated and reviewed
@@ -215,11 +215,11 @@ Legend: `[ ]` todo · `[x]` done · `[~]` deferred
 - [x] P7.15 README: "Running at $0", local setup, limitations, roadmap
 - [x] P7.16 `ARCHITECTURE.md` matches implementation
 - [x] P7.17 `CONTRIBUTING.md`, `CHANGELOG.md`
-- [x] P7.18 Repo description, topics, social preview image (image in docs/assets; the user uploads it in repo settings)
+- [x] P7.18 Repo description, topics, social preview image (uploaded by the user)
 - [x] P7.19 Final QA list (below) passed (Q.09 deferred: no Claude key)
-- [ ] P7.20 Running cost confirmed $0 on all dashboards (the user checks Render Free and Vercel Hobby)
+- [x] P7.20 Running cost confirmed $0 on all dashboards (the user confirmed Render Free and Vercel Hobby)
 - [x] P7.21 `v1.0.0` tag + GitHub release notes
-- [ ] P7.22 Repo pinned on profile; LinkedIn post drafted for the user (draft given to the user; pin and post are the user's)
+- [ ] P7.22 Repo pinned on profile (LinkedIn post dropped: the user decided not to post)
 - [ ] P7.23 External tester feedback recorded
 
 ### Final QA list (P7.19)
