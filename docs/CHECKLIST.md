@@ -203,23 +203,23 @@ Legend: `[ ]` todo · `[x]` done · `[~]` deferred
 - [x] P7.03 User-Agent includes the public repo URL
 - [x] P7.04 Live SSRF suite against deployed API (9 blocked inputs + DNS-to-loopback nip.io, 2026-12-09)
 - [x] P7.05 CORS locked to production + preview origins (production origin + localhost; previews not allowed on purpose)
-- [ ] P7.06 Live rate-limit verification
+- [x] P7.06 Live rate-limit verification (forged X-Forwarded-For bypass found and fixed; two networks get separate quotas, ADR-019)
 - [x] P7.07 Dependency audit (Python + npm), issues fixed or documented
 - [x] P7.08 Security headers on Vercel (set in next.config.ts; confirm on the live site)
 - [ ] P7.09 Cold-start UX verified live
 - [x] P7.10 Restart → "job expired" UX verified (unknown job id → error notice; polling now stops on final errors)
-- [ ] P7.11 Quota-exhausted path verified live
+- [x] P7.11 Quota-exhausted path verified live (live: Gemini overloaded + Groq out of quota → completed_partial with KB and a warning)
 - [x] P7.12 `generate_examples.py`; 4 varied example sites generated and reviewed
-- [ ] P7.13 README: hero screenshot + GIF, live link, badges
+- [x] P7.13 README: hero screenshot + GIF, live link, badges
 - [x] P7.14 README: features, architecture diagram, technical deep-dives
 - [x] P7.15 README: "Running at $0", local setup, limitations, roadmap
-- [ ] P7.16 `ARCHITECTURE.md` matches implementation
+- [x] P7.16 `ARCHITECTURE.md` matches implementation
 - [x] P7.17 `CONTRIBUTING.md`, `CHANGELOG.md`
-- [ ] P7.18 Repo description, topics, social preview image
-- [ ] P7.19 Final QA list (below) passed
-- [ ] P7.20 Running cost confirmed $0 on all dashboards
-- [ ] P7.21 `v1.0.0` tag + GitHub release notes
-- [ ] P7.22 Repo pinned on profile; LinkedIn post drafted for the user
+- [x] P7.18 Repo description, topics, social preview image (image in docs/assets; the user uploads it in repo settings)
+- [x] P7.19 Final QA list (below) passed (Q.09 deferred: no Claude key)
+- [ ] P7.20 Running cost confirmed $0 on all dashboards (the user checks Render Free and Vercel Hobby)
+- [x] P7.21 `v1.0.0` tag + GitHub release notes
+- [ ] P7.22 Repo pinned on profile; LinkedIn post drafted for the user (draft given to the user; pin and post are the user's)
 - [ ] P7.23 External tester feedback recorded
 
 ### Final QA list (P7.19)
@@ -233,6 +233,6 @@ Legend: `[ ]` todo · `[x]` done · `[~]` deferred
 - [x] Q.08 Bangla report on 2 sites (Phase 5, reviewed by the user)
 - [~] Q.09 BYOK Claude path (deferred: the user has no Claude key yet)
 - [x] Q.10 ZIP opens and contains all KB files (unit test opens the ZIP; file list matches the API)
-- [ ] Q.11 PDF print looks clean
+- [x] Q.11 PDF print looks clean (headless Chrome print: 5 clean pages, no UI chrome)
 - [x] Q.12 Mobile (360 px) full flow (360 px checked; header fixed)
 - [x] Q.13 Examples gallery works with the API stopped

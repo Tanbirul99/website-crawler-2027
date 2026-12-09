@@ -2,6 +2,17 @@
 
 All notable changes, newest first. Versions follow the project phases.
 
+## v1.0.0 (2026-12-09): Public launch
+- Live demo on Vercel (web) and Render (API), both on free plans; `render.yaml`
+  blueprint.
+- Security: per-IP limits read the client from the right of
+  `X-Forwarded-For` (forged entries ignored, ADR-019); security headers on
+  the web app; live SSRF suite passed; dependency audits clean.
+- Four showcase examples, README with demo GIF, architecture and deep-dives,
+  CONTRIBUTING and CHANGELOG.
+- Job page stops polling after a final error; Bangla font no longer slows
+  the landing page (Lighthouse mobile 93-95).
+
 ## v0.6.0 (2026-12-09): Web experience
 - Landing page, job progress page, report view with citation hover cards and
   Save as PDF, Developer KB view with ZIP/JSON download, examples gallery,
