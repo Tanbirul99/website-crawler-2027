@@ -330,13 +330,13 @@ in 30 seconds.
 **Deliverables.** Live demo, examples gallery, complete README, v1.0.0 release.
 
 **Completion criteria**
-- [ ] A first-time visitor can open the live URL and see a real report
+- [x] A first-time visitor can open the live URL and see a real report
       within ~2 minutes (including cold start), or browse examples instantly.
-- [ ] All CHECKLIST items for P1-P7 are ticked or explicitly deferred with a
+- [x] All CHECKLIST items for P1-P7 are ticked or explicitly deferred with a
       reason in PROGRESS.md.
-- [ ] README renders correctly on GitHub with working links, badges, GIF.
-- [ ] Monthly running cost is $0 (dashboards checked, no paid plan selected).
-- [ ] `v1.0.0` tag and GitHub release exist.
+- [x] README renders correctly on GitHub with working links, badges, GIF.
+- [x] Monthly running cost is $0 (dashboards checked, no paid plan selected).
+- [x] `v1.0.0` tag and GitHub release exist.
 
 **Independent test.** Ask someone who has never seen the project to use the
 live demo and read the README; note their feedback in PROGRESS.md.
