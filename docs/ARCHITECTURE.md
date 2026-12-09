@@ -372,8 +372,9 @@ pings `/health` on landing to wake the API early.
   IPv6, cloud metadata); re-check every redirect hop; after connecting, check
   the peer address reported by the transport (catches DNS rebinding between
   the check and the connection).
-- **Rate limiting**: per client IP (first `X-Forwarded-For` hop set by Render),
-  daily counters in memory.
+- **Rate limiting**: per client IP (the entry Render appends to
+  `X-Forwarded-For`, read from the right; forged entries on the left are
+  ignored, ADR-019), daily counters in memory.
 - **BYOK keys**: header only, never logged (log filter redacts `X-LLM-Key`),
   dropped from job memory after summarization.
 - **CORS**: only the Vercel production and preview origins (configurable).

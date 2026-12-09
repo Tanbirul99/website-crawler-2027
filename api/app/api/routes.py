@@ -75,7 +75,8 @@ async def create_job(
 
     state = request.app.state
     limiter = state.limiter
-    client = client_ip(request, state.settings.jobs.trust_forwarded_for)
+    jobs_cfg = state.settings.jobs
+    client = client_ip(request, jobs_cfg.trust_forwarded_for, jobs_cfg.forwarded_hops)
     bucket = "server_key" if body.generate_report and not byok else "byok"
     if limiter.remaining(client, bucket) <= 0:
         raise ApiError(
@@ -124,7 +125,7 @@ async def limits(request: Request) -> LimitsResponse:
     state = request.app.state
     settings = state.settings
     limiter = state.limiter
-    client = client_ip(request, settings.jobs.trust_forwarded_for)
+    client = client_ip(request, settings.jobs.trust_forwarded_for, settings.jobs.forwarded_hops)
 
     def bucket(name: str) -> QuotaBucket:
         used = limiter.used(client, name)

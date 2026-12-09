@@ -8,7 +8,7 @@ Nested values use a double underscore, e.g. ``WC_CRAWL__MAX_PAGES_LIMIT=20``.
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import BaseModel, SecretStr, field_validator
+from pydantic import BaseModel, Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app import __version__
@@ -100,9 +100,12 @@ class JobsConfig(BaseModel):
     budget_s: float = 150.0
     daily_jobs_server_key: int = 5
     daily_jobs_byok: int = 20
-    # Render puts the client address first in X-Forwarded-For. Off by default so a
+    # Behind a proxy, read the client from X-Forwarded-For. Off by default so a
     # local or directly exposed server cannot be fooled by a forged header.
     trust_forwarded_for: bool = False
+    # Entries the trusted proxies append, counted from the right. The client controls
+    # everything to the left, so the leftmost entry must never be trusted (ADR-019).
+    forwarded_hops: int = Field(default=1, ge=1, le=5)
 
 
 class LLMConfig(BaseModel):

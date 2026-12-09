@@ -50,12 +50,17 @@ class RateLimiter:
         return max(int((self.resets_at() - self.now()).total_seconds()), 1)
 
 
-def client_ip(request: Request, trust_forwarded_for: bool) -> str:
-    """The caller's IP: first ``X-Forwarded-For`` hop when the proxy is trusted."""
+def client_ip(request: Request, trust_forwarded_for: bool, hops: int = 1) -> str:
+    """The caller's IP: the ``hops``-th ``X-Forwarded-For`` entry from the right.
+
+    Proxies append, so entries on the left are whatever the client sent and can
+    be forged; only the ones our own proxy added are trustworthy.
+    """
     if trust_forwarded_for:
-        first = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
-        try:
-            return str(ipaddress.ip_address(first))
-        except ValueError:
-            pass
+        entries = [e.strip() for e in request.headers.get("x-forwarded-for", "").split(",")]
+        if len(entries) >= hops:
+            try:
+                return str(ipaddress.ip_address(entries[-hops]))
+            except ValueError:
+                pass
     return request.client.host if request.client else "unknown"
