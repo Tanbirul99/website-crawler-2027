@@ -15,9 +15,12 @@ services:
         value: 3.13.18
       - key: WC_ENVIRONMENT
         value: production
-      # Render's proxy sets X-Forwarded-For; verify the client address comes first (ADR-016).
+      # Render's proxies append two X-Forwarded-For entries: the client, then a proxy.
+      # Measured live on 2026-12-09 (ADR-019); the client is the 2nd entry from the right.
       - key: WC_JOBS__TRUST_FORWARDED_FOR
         value: "true"
+      - key: WC_JOBS__FORWARDED_HOPS
+        value: "2"
       # JSON list with the Vercel production domain, e.g. ["https://website-crawler-2027.vercel.app"]
       - key: WC_CORS_ORIGINS
         sync: false
