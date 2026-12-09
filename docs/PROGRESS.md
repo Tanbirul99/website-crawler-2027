@@ -26,7 +26,7 @@
 | P4 Job API and pipeline | Done | v0.4.0 | PR #3 merged; P4.22 deferred to P7 |
 | P5 AI report engine | Done | v0.5.0 | PR #4; P5.33 deferred to P7 |
 | P6 Web experience | Done | v0.6.0 | PR #5; Lighthouse/QA deferred to the final pass |
-| P7 Hardening, deployment and launch | In progress | | render.yaml, audits, headers, examples, README, local QA done |
+| P7 Hardening, deployment and launch | Released v1.0.0 | 2026-12-09 | Live; user-side checks (P7.20, P7.22, P7.23) and cold start pending |
 
 Status values: Not started · In progress · Blocked · Done
 
@@ -96,6 +96,19 @@ Deploy (P7.00) with the user on branch `phase-7-launch`:
 None.
 
 ## Session log
+
+### 2026-12-09: v1.0.0 launch work
+- Security fix found live: a forged `X-Forwarded-For` got a fresh daily
+  quota. Measured Render's chain with a temporary probe
+  (`<client>, <Cloudflare edge>, <Render LB>`), now read from the right with
+  `WC_JOBS__FORWARDED_HOPS=3`; verified that forged headers are ignored and
+  two networks get separate quotas (ADR-019).
+- Live: quota-exhausted path (Gemini overloaded, Groq out of quota) ends
+  `completed_partial` with the KB and a warning; PDF print is clean.
+- README demo GIF and screenshots, social preview image, repo description,
+  homepage and topics; ARCHITECTURE synced; version 1.0.0.
+- Left for the user: social preview upload, $0 dashboard check, pin repo,
+  LinkedIn post, external tester. Cold start is measured after idle.
 
 ### 2026-12-09: First deployment and live checks
 - Live: web https://website-crawler-2027.vercel.app, API

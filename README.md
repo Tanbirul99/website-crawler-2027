@@ -11,7 +11,7 @@
 
 **Live demo:** [website-crawler-2027.vercel.app](https://website-crawler-2027.vercel.app) · **API docs:** [Swagger UI](https://website-crawler-2027-api.onrender.com/docs) (the free API sleeps when idle; the first request can take about a minute)
 
-![A plain-language report with citations, generated from plausible.io](docs/assets/report.png)
+![Demo: enter a URL, watch the crawl, get a knowledge base and a cited report](docs/assets/demo.gif)
 
 Give it a URL and you get two things:
 
@@ -42,9 +42,9 @@ Give it a URL and you get two things:
 
 ## Screenshots
 
-| Start a crawl | Report in Bangla |
+| Report with citations | Report in Bangla |
 |---|---|
-| ![Landing page with the address field](docs/assets/landing.png) | ![The BRAC report written in Bangla](docs/assets/report-bn.png) |
+| ![A plain-language report generated from plausible.io](docs/assets/report.png) | ![The BRAC report written in Bangla](docs/assets/report-bn.png) |
 
 Browse the saved examples without waiting:
 [FastAPI docs](https://website-crawler-2027.vercel.app/examples/fastapi),
