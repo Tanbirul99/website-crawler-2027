@@ -191,7 +191,7 @@ Legend: `[ ]` todo · `[x]` done · `[~]` deferred
 - [x] P6.24 Accessibility: keyboard, focus, ARIA, reduced motion
 - [x] P6.25 Vitest: API client, citation renderer, ZIP builder, URL validation
 - [x] P6.26 Component tests for job states
-- [~] P6.27 Lighthouse targets met (see ROADMAP P6) (deferred to the final QA pass before deployment)
+- [x] P6.27 Lighthouse targets met (see ROADMAP P6) (live landing, mobile: performance 93-95, accessibility 100)
 - [~] P6.28 Manual QA Chrome + Firefox (incl. PDF print) (deferred to the final QA pass; full flow checked once in the built-in browser)
 - [x] P6.29 Vercel preview deployed against Render API (done in Phase 7)
 - [x] P6.30 PR merged, tag `v0.6.0`
