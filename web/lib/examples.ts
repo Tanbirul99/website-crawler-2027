@@ -1,4 +1,4 @@
-/** Showcase results served from public/examples/<slug>.json (real ones generated in Phase 7). */
+/** Showcase results in public/examples/<slug>.json, made by api/scripts/generate_examples.py. */
 
 export type Example = { slug: string; title: string; url: string; kind: string; language: string };
 
@@ -16,5 +16,19 @@ export const EXAMPLES: Example[] = [
     url: "https://www.brac.net/",
     kind: "NGO",
     language: "বাংলা",
+  },
+  {
+    slug: "plausible",
+    title: "Plausible Analytics",
+    url: "https://plausible.io/",
+    kind: "SaaS",
+    language: "English",
+  },
+  {
+    slug: "simonwillison",
+    title: "Simon Willison's Weblog",
+    url: "https://simonwillison.net/",
+    kind: "Blog",
+    language: "English",
   },
 ];

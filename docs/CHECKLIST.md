@@ -194,27 +194,27 @@ Legend: `[ ]` todo · `[x]` done · `[~]` deferred
 - [~] P6.27 Lighthouse targets met (see ROADMAP P6) (deferred to the final QA pass before deployment)
 - [~] P6.28 Manual QA Chrome + Firefox (incl. PDF print) (deferred to the final QA pass; full flow checked once in the built-in browser)
 - [~] P6.29 Vercel preview deployed against Render API (deferred to Phase 7, ADR-014)
-- [ ] P6.30 PR merged, tag `v0.6.0`
+- [x] P6.30 PR merged, tag `v0.6.0`
 
 ## P7 Hardening, deployment and launch
 - [ ] P7.00 First deployment: Render API + Vercel web (moved from P1.20-P1.22)
-- [ ] P7.01 `render.yaml` blueprint
+- [x] P7.01 `render.yaml` blueprint
 - [ ] P7.02 Production env vars on Render and Vercel
-- [ ] P7.03 User-Agent includes the public repo URL
+- [x] P7.03 User-Agent includes the public repo URL
 - [ ] P7.04 Live SSRF suite against deployed API
 - [ ] P7.05 CORS locked to production + preview origins
 - [ ] P7.06 Live rate-limit verification
-- [ ] P7.07 Dependency audit (Python + npm), issues fixed or documented
-- [ ] P7.08 Security headers on Vercel
+- [x] P7.07 Dependency audit (Python + npm), issues fixed or documented
+- [x] P7.08 Security headers on Vercel (set in next.config.ts; confirm on the live site)
 - [ ] P7.09 Cold-start UX verified live
 - [ ] P7.10 Restart → "job expired" UX verified
 - [ ] P7.11 Quota-exhausted path verified live
-- [ ] P7.12 `generate_examples.py`; 4 varied example sites generated and reviewed
+- [x] P7.12 `generate_examples.py`; 4 varied example sites generated and reviewed
 - [ ] P7.13 README: hero screenshot + GIF, live link, badges
-- [ ] P7.14 README: features, architecture diagram, technical deep-dives
-- [ ] P7.15 README: "Running at $0", local setup, limitations, roadmap
+- [x] P7.14 README: features, architecture diagram, technical deep-dives
+- [x] P7.15 README: "Running at $0", local setup, limitations, roadmap
 - [ ] P7.16 `ARCHITECTURE.md` matches implementation
-- [ ] P7.17 `CONTRIBUTING.md`, `CHANGELOG.md`
+- [x] P7.17 `CONTRIBUTING.md`, `CHANGELOG.md`
 - [ ] P7.18 Repo description, topics, social preview image
 - [ ] P7.19 Final QA list (below) passed
 - [ ] P7.20 Running cost confirmed $0 on all dashboards
@@ -224,15 +224,15 @@ Legend: `[ ]` todo · `[x]` done · `[~]` deferred
 
 ### Final QA list (P7.19)
 - [ ] Q.01 Small static site (≤ 5 pages) → brief report
-- [ ] Q.02 Medium business site → standard report with pricing/contact
-- [ ] Q.03 Docs site → site type `docs`, good KB chunks
-- [ ] Q.04 JS-heavy SPA → Jina fallback used, warning shown
-- [ ] Q.05 Site with restrictive robots.txt → respected, clear message
-- [ ] Q.06 Non-existent domain → `invalid_url`/DNS error state
-- [ ] Q.07 `http://localhost`, `http://169.254.169.254` → `blocked_url`
-- [ ] Q.08 Bangla report on 2 sites
-- [ ] Q.09 BYOK Claude path (only if the user has a key; otherwise deferred)
-- [ ] Q.10 ZIP opens and contains all KB files
+- [x] Q.02 Medium business site → standard report with pricing/contact (plausible.io: pricing found)
+- [x] Q.03 Docs site → site type `docs`, good KB chunks (fastapi.tiangolo.com)
+- [x] Q.04 JS-heavy SPA → Jina fallback used, warning shown (excalidraw.com via Jina)
+- [x] Q.05 Site with restrictive robots.txt → respected, clear message (linkedin.com: robots_disallowed)
+- [x] Q.06 Non-existent domain → `invalid_url`/DNS error state (unresolvable_host)
+- [x] Q.07 `http://localhost`, `http://169.254.169.254` → `blocked_url`
+- [x] Q.08 Bangla report on 2 sites (Phase 5, reviewed by the user)
+- [~] Q.09 BYOK Claude path (deferred: the user has no Claude key yet)
+- [x] Q.10 ZIP opens and contains all KB files (unit test opens the ZIP; file list matches the API)
 - [ ] Q.11 PDF print looks clean
-- [ ] Q.12 Mobile (360 px) full flow
-- [ ] Q.13 Examples gallery works with the API stopped
+- [x] Q.12 Mobile (360 px) full flow (360 px checked; header fixed)
+- [x] Q.13 Examples gallery works with the API stopped

@@ -7,10 +7,10 @@
 
 | Field | Value |
 |---|---|
-| Current phase | **P6: Web experience** (built; ready for PR) |
+| Current phase | **P7: Hardening, deployment and launch** (pre-deploy work done; deployment needs the user's accounts) |
 | Also open | Deployment (P1.20-P1.22) moved to Phase 7 as P7.00 (ADR-014) |
 | Next phase | P6: Web experience |
-| Overall | 5 / 7 phases done (P1, P4, P5 without deployment; P2, P3) |
+| Overall | 6 / 7 phases done (P1, P4, P5, P6 without deployment; P2, P3) |
 | Last updated | 2026-12-08 |
 | Live web URL | not deployed yet |
 | Live API URL | not deployed yet |
@@ -25,18 +25,24 @@
 | P3 Extraction and Developer KB | Done | v0.3.0 | PR #2 merged |
 | P4 Job API and pipeline | Done | v0.4.0 | PR #3 merged; P4.22 deferred to P7 |
 | P5 AI report engine | Done | v0.5.0 | PR #4; P5.33 deferred to P7 |
-| P6 Web experience | In progress | | UI done; Lighthouse/QA deferred to the final pass |
-| P7 Hardening, deployment and launch | Not started | | |
+| P6 Web experience | Done | v0.6.0 | PR #5; Lighthouse/QA deferred to the final pass |
+| P7 Hardening, deployment and launch | In progress | | render.yaml, audits, headers, examples, README, local QA done |
 
 Status values: Not started · In progress · Blocked · Done
 
 ## Next step
 
 Finish Phase 5 on branch `phase-5-report`:
-Phase 6 PR, CI, merge, tag `v0.6.0` (when the user agrees), then Phase 7.
-Deferred to the final QA pass before deployment (user's choice): Lighthouse
-(P6.27), Chrome/Firefox and print QA (P6.28), 360 px and keyboard checks,
-light-mode review.
+Deploy (P7.00) with the user on branch `phase-7-launch`:
+1. User creates free Render and Vercel accounts (GitHub login).
+2. Render: New → Blueprint → this repo (uses `render.yaml`); enter
+   `WC_LLM__GEMINI_API_KEY`, `WC_LLM__GROQ_API_KEY`, and after Vercel
+   exists `WC_CORS_ORIGINS` (and optionally `WC_CORS_ORIGIN_REGEX`).
+3. Vercel: import repo, root `web`, env `NEXT_PUBLIC_API_URL`.
+4. Then live checks: P7.04-P7.06, P7.09-P7.11, Lighthouse (P6.27), PDF print
+   (Q.11), small static site (Q.01), screenshot/GIF and live link in README
+   (P7.13), repo description/topics (P7.18), $0 dashboards (P7.20),
+   `v1.0.0` release (P7.21), LinkedIn draft (P7.22).
 
 ## Deployment notes (for P7.00)
 
@@ -90,6 +96,19 @@ light-mode review.
 None.
 
 ## Session log
+
+### 2026-12-09: Phase 7 pre-deploy work
+- `render.yaml` blueprint (free plan, uv build, health check, secrets via
+  dashboard); security headers in `next.config.ts`; pip-audit and npm audit:
+  no known vulnerabilities.
+- `api/scripts/generate_examples.py`: 4 examples (FastAPI docs, BRAC NGO in
+  Bangla, Plausible SaaS, Simon Willison blog); BRAC kept from the earlier
+  run because all providers were busy this time.
+- README rewritten (features, Mermaid architecture, deep-dives, $0 table,
+  setup, limitations); CONTRIBUTING.md and CHANGELOG.md added.
+- Local QA: error paths (DNS, blocked URLs, robots), Jina fallback, 360 px,
+  light mode, keyboard focus, examples with the API stopped. Fixed the header
+  wrapping on small screens.
 
 ### 2026-12-09: Phase 6 web app
 - Built the UI: typed API client (`lib/api-types.ts` from OpenAPI), error
