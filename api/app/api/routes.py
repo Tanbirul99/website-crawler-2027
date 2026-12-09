@@ -142,4 +142,3 @@ async def limits(request: Request) -> LimitsResponse:
         max_concurrent_jobs=settings.jobs.max_concurrent,
         job_ttl_minutes=settings.jobs.ttl_minutes,
     )
-
